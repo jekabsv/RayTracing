@@ -3,6 +3,13 @@
 #include "Classes.h"
 
 
+/*
+TODO
+Recursive TraceRay method
+switch CastRay to return std::optional instead of passing intersection reference
+*/
+
+
 int main()
 {
 	World world;
