@@ -6,8 +6,9 @@
 
 /*
 TODO
-Recursive TraceRay method
-switch CastRay to return std::optional instead of passing intersection reference
+1. Recursive TraceRay method
+2. switch CastRay to return std::optional instead of passing intersection reference
+3. Improve includes, reduce chances for circular dependencies
 */
 
 
