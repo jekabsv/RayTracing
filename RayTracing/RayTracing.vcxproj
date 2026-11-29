@@ -129,11 +129,29 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="RayTracing.cpp" />
-    <ClCompile Include="Classes.cpp" />
+    <ClCompile Include="Colliders.cpp" />
+    <ClCompile Include="Color.cpp" />
+    <ClCompile Include="Mesh.cpp" />
+    <ClCompile Include="Object.cpp" />
+    <ClCompile Include="RayTracer.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Vectors.cpp" />
+    <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Classes.h" />
+    <ClInclude Include="Camera.h" />
+    <ClInclude Include="Colliders.h" />
+    <ClInclude Include="Color.h" />
+    <ClInclude Include="Constants.h" />
+    <ClInclude Include="IntersectionRecord.h" />
+    <ClInclude Include="LightSource.h" />
+    <ClInclude Include="Mesh.h" />
+    <ClInclude Include="Object.h" />
+    <ClInclude Include="RayTracer.h" />
+    <ClInclude Include="Scene.h" />
+    <ClInclude Include="Vectors.h" />
+    <ClInclude Include="Window.h" />
+    <ClInclude Include="World.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

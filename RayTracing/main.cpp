@@ -1,7 +1,8 @@
 #include <iostream>
 #include <numbers>
-#include "Classes.h"
-
+#include "World.h"
+#include "Colliders.h"
+#include "IntersectionRecord.h"
 
 /*
 TODO
@@ -30,6 +31,9 @@ int main()
 		object.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 
+		object.color = Color{ 1.f, 0.f, 0.f };
+		object2.color = Color{ 0.f, 1.f, 0.f };
+
 		world.scene.Objects.push_back(std::move(object));
 		world.scene.Objects.push_back(std::move(object2));
 	}
@@ -51,16 +55,7 @@ int main()
 			IntersectionRecord intersection;
 			if (world.rayTracer.CastRay(ray, world.scene, intersection))
 			{
-				
-
-				Color ObjectColor{ 1.f, 0, 0 }; // To be changed to material
-
-				Vec3f LightDir = world.scene.LightSources[0].Position - intersection.IntersectionPoint;
-				LightDir.Normalise();
-
-				float diffuse = std::max(LightDir.DotProduct(intersection.Normal), 0.f);
-								
-				Color FinalColor = world.window.AmbientColor + world.scene.LightSources[0].color * ObjectColor * diffuse;
+				Color FinalColor = Color::computeLighting(intersection, world.scene);
 
 				world.window.OutputColor(FinalColor);
 			}
