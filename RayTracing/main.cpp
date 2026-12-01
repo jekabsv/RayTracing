@@ -20,7 +20,7 @@ int main()
 	if (!world.camera.SetFOV(std::numbers::pi / 2))
 		std::cout << "Couldnt set FOV!!!!!\n";
 	
-	if (!world.window.SetDimensions({ 256, 256 }))
+	if (!world.window.SetDimensions({ 256 * 2, 256 * 2}))
 		std::cout << "Couldnt set dimensions, File already open\n";
 	world.window.OpenFile("test.ppm");
 	world.window.InitPPM();
@@ -28,7 +28,7 @@ int main()
 
 	{
 		Object object(Mesh::SphereMesh(), Vec3f{ 0.f, 0.f, -5.f }, Color{ 1.f, 0.f, 0.f });
-		Object object2(Mesh::SphereMesh(), Vec3f{ 2.f, -2.f, -7.5f }, Color{ 0.f, 1.f, 0.f });
+		Object object2(Mesh::SphereMesh(2), Vec3f{ 1.f, -1.f, -6.5f }, Color{ 0.f, 1.f, 0.f });
 
 		object.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
@@ -54,7 +54,28 @@ int main()
 			IntersectionRecord intersection;
 			if (world.rayTracer.CastRay(ray, world.scene, intersection))
 			{
-				Color FinalColor = Color::computeLighting(intersection, world.scene);
+				Color FinalColor;
+				FinalColor = Color::computeLighting(intersection, world.scene);
+
+				Vec3f lightPos = world.scene.GetLightSources()[0].Position;
+				Vec3f directionToLight = lightPos - intersection.IntersectionPoint;
+
+				float bias = 0.005f;
+				const float maxDistanceToLight = 10000;
+
+				Vec3f shadowRayOrigin = intersection.IntersectionPoint + intersection.Normal * bias;
+
+				
+				Ray shadowRay(shadowRayOrigin, directionToLight);
+
+				IntersectionRecord shadowIntersection;
+				if (world.rayTracer.CastRay(shadowRay, world.scene, shadowIntersection))
+				{
+					if (shadowIntersection.distance > 0.001f && shadowIntersection.distance < maxDistanceToLight)
+					{
+						FinalColor = world.scene.AmbientColor;
+					}
+				}
 
 				world.window.OutputColor(FinalColor);
 			}
