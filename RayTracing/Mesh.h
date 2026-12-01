@@ -29,7 +29,7 @@ public:
 	std::vector<Vec3f> Normals;
 	std::vector<Face> faces;
 
-	static Mesh CubeMesh() {};
+	static Mesh CubeMesh() { return Mesh(); };
 	static Mesh SphereMesh(float radius = 1.0f, int latitudeSegments = 16, int longitudeSegments = 32);
 
 	// Returns CLOSEST intersection in direciton of the ray

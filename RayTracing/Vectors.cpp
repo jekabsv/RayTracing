@@ -39,14 +39,14 @@ float Vec3f::Magnitude() const
 
 Vec3f Vec3f::GetNormalised() const
 {
-	float len = Magnitude();
+	const float len = Magnitude();
 	if (len == 0)
 		return Vec3f(0, 0, 0);
 	return Vec3f(x / len, y / len, z / len);
 }
 Vec3f Vec3f::Normalise()
 {
-	float len = Magnitude();
+	const float len = Magnitude();
 	if (len == 0)
 		return Vec3f(0, 0, 0);
 	x = x / len;
@@ -64,6 +64,11 @@ Vec3f Vec3f::CrossProduct(const Vec3f &other) const
 	return Vec3f(y * other.z - z * other.y,
 		z * other.x - x * other.z,
 		x * other.y - y * other.x);
+}
+
+bool Vec3f::IsNormalised() const
+{
+	return std::abs(MagnitudeSquare() - 1) < TOLERANCE;
 }
 
 
@@ -104,12 +109,12 @@ float Vec2f::Magnitude() const
 
 Vec2f Vec2f::GetNormalised() const
 {
-	float len = Magnitude();
+	const float len = Magnitude();
 	return Vec2f(x / len, y / len);
 }
 Vec2f Vec2f::Normalise()
 {
-	float len = Magnitude();
+	const float len = Magnitude();
 	x /= len;
 	y /= len;
 	return Vec2f(x, y);

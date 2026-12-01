@@ -11,7 +11,7 @@ void Object::AddCollider(std::unique_ptr<Collider> collider)
 	colliders.push_back(std::move(collider));
 }
 
-bool Object::DoesPointIntersectCrude(Vec3f point)
+bool Object::DoesPointIntersectCrude(const Vec3f &point) const
 {
 	Vec3f localPoint = point - position;
 	for (const auto& x : colliders)
@@ -19,7 +19,7 @@ bool Object::DoesPointIntersectCrude(Vec3f point)
 			return true;
 	return false;
 }
-bool Object::DoesRayIntersectCrude(Ray ray)
+bool Object::DoesRayIntersectCrude(const Ray &ray) const
 {
 	Ray localRay;
 	localRay.Origin = ray.Origin - position;

@@ -5,10 +5,10 @@
 #include "Window.h"
 #include "Camera.h"
 
-bool RayTracer::CastRay(Ray ray, const Scene& scene, IntersectionRecord& intersection)
+bool RayTracer::CastRay(const Ray &ray, const Scene& scene, IntersectionRecord& intersection) const
 {
 	IntersectionRecord A;
-	for (const auto& x : scene.Objects)
+	for (const auto& x : scene.GetObjects())
 	{
 		IntersectionRecord B;
 		x.GetRayIntersection(ray, B);
@@ -19,12 +19,12 @@ bool RayTracer::CastRay(Ray ray, const Scene& scene, IntersectionRecord& interse
 	return A.Intersected;
 }
 
-bool RayTracer::CastRay(Vec3f Origin, Vec3f Direction, const Scene& scene, IntersectionRecord& intersection)
+bool RayTracer::CastRay(const Vec3f &Origin, const Vec3f &Direction, const Scene& scene, IntersectionRecord& intersection) const
 {
-	return CastRay(Ray(Direction, Origin), scene, intersection);
+	return CastRay(Ray(Origin, Direction), scene, intersection);
 }
 
-Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const Color& ambientColor, int depth)
+Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const Color& ambientColor, int depth) const
 {
 	if (depth <= 0)
 		return ambientColor;
@@ -39,21 +39,21 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const Color& ambie
 }
 
 
-Vec3f RayTracer::GetRayDirectionForPixel(int x, int y, Window& window, Camera& camera)
+Vec3f RayTracer::GetRayDirectionForPixel(int x, int y, const Window& window, const Camera& camera) const
 {
-	float aspect = (float)window.Width / (float)window.Height;
-	float scale = std::tan(camera.FOV * 0.5f);
+	const float aspect = (float)window.GetDimensions().x / (float)window.GetDimensions().y;
+	const float scale = std::tan(camera.GetFOV() * 0.5f);
 
-	float _x = (2.0f * (y + 0.5f) / window.Width - 1.0f) * aspect * scale;
-	float _y = (1.0f - 2.0f * (x + 0.5f) / window.Height) * scale;
+	const float _x = (2.0f * (y + 0.5f) / window.GetDimensions().x - 1.0f) * aspect * scale;
+	const float _y = (1.0f - 2.0f * (x + 0.5f) / window.GetDimensions().y) * scale;
 
 	Vec3f direction(_x, _y, -1.0f);
 	direction.Normalise();
 	return direction;
 }
 
-Ray RayTracer::GetRayForPixel(int x, int y, Window& window, Camera& camera)
+Ray RayTracer::GetRayForPixel(int x, int y,const Window& window,const Camera& camera) const
 {
-	return Ray(GetRayDirectionForPixel(x, y, window, camera), camera.Position);
+	return Ray(camera.GetPosition(), GetRayDirectionForPixel(x, y, window, camera));
 }
 

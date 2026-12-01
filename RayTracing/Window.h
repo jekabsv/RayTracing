@@ -2,21 +2,25 @@
 #include "Color.h"
 #include <fstream>
 #include <string>
+#include "Vectors.h"
 
 class Window
 {
 	std::ofstream out;
 	std::string Format = "P3";
 	int MaxRGB = 255;
+	Vec2f Dimensions;
 public:
-	Color AmbientColor;
-	int Width = 0, Height = 0;
-	Window(std::string FileName) : out(FileName), Width(0), Height(0), AmbientColor({ 0,0,0 }), Format("P3"), MaxRGB(255) {};
+	Window(const std::string& FileName) : out(FileName), Dimensions({ 0,0 }), Format("P3"), MaxRGB(255) {};
 	Window() = default;
-	void OpenFile(std::string FileName);
-	void SetFormat(std::string Format);
+	void OpenFile(const std::string &FileName);
+	void SetFormat(const std::string &Format);
 	void SetMaxRGB(int MaxRGB);
 	void InitPPM();
-	void OutputColor(Color color);
+	void OutputColor(const Color &color);
 	void NewLine();
+	bool SetDimensions(const Vec2f &Dimensions);
+	Vec2f GetDimensions() const;
+	void CloseFile();
+	bool IsFileOpen();
 };

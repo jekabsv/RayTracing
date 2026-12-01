@@ -1,14 +1,14 @@
 #include "Window.h"
 #include <algorithm>
 
-void Window::OpenFile(std::string FileName)
+void Window::OpenFile(const std::string &FileName)
 {
 	if (out.is_open()) {
 		out.close();
 	}
 	out.open(FileName);
 }
-void Window::SetFormat(std::string Format)
+void Window::SetFormat(const std::string &Format)
 {
 	this->Format = Format;
 }
@@ -19,10 +19,10 @@ void Window::SetMaxRGB(int MaxRGB)
 void Window::InitPPM()
 {
 	out << Format << '\n';
-	out << Width << ' ' << Height << '\n';
+	out << Dimensions.x << ' ' << Dimensions.y<< '\n';
 	out << MaxRGB << '\n';
 }
-void Window::OutputColor(Color color)
+void Window::OutputColor(const Color &color)
 {
 	out << (int)(std::clamp(color.r, 0.f, 1.f) * 255) << ' '
 		<< (int)(std::clamp(color.g, 0.f, 1.f) * 255) << ' '
@@ -32,6 +32,32 @@ void Window::OutputColor(Color color)
 void Window::NewLine()
 {
 	out << '\n';
+}
+
+bool Window::SetDimensions(const Vec2f &Dimensions)
+{
+	if (out.is_open()) {
+		return false;
+	}
+	this->Dimensions = Dimensions;
+	return true;
+}
+
+Vec2f Window::GetDimensions() const
+{
+	return Dimensions;
+}
+
+void Window::CloseFile()
+{
+	if (out.is_open()) {
+		out.close();
+	}
+}
+
+bool Window::IsFileOpen()
+{
+	return out.is_open();
 }
 
 

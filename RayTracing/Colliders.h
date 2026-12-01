@@ -4,34 +4,35 @@
 class Collider
 {
 public:
-	Vec3f CenterPos;
+	Vec3f CenterPos = { 0.f, 0.f, 0.f };
 
 	Collider(Vec3f CenterPos) : CenterPos(CenterPos) {};
 	Collider() = default;
+	virtual ~Collider() = default;
 
-	virtual bool IsPointInside(Vec3f point) { return false; };
-	virtual bool DoesRayIntersect(Ray ray) { return false; };
+	virtual bool IsPointInside(const Vec3f &point) const { return false; };
+	virtual bool DoesRayIntersect(const Ray &ray) const { return false; };
 };
 class CollisionBox : public Collider
 {
 public:
-	float HalfWidth, HalfHeight, HalfDepth;
+	float HalfWidth = 0.f, HalfHeight = 0.f, HalfDepth = 0.f;
 
 	CollisionBox(float HalfWidth, float HalfHeight, float HalfDepth, Vec3f CenterPos) :
 		HalfWidth(HalfWidth), HalfHeight(HalfHeight), HalfDepth(HalfDepth), Collider(CenterPos) {
 	};
 	CollisionBox() = default;
 
-	bool IsPointInside(Vec3f point) override;
+	bool IsPointInside(const Vec3f &point) const override;
 };
 class CollisionSphere : public Collider
 {
 public:
-	float Radius;
+	float Radius = 0.f;
 
 	CollisionSphere(float Radius, Vec3f CenterPos) : Radius(Radius), Collider(CenterPos) {};
 	CollisionSphere() = default;
 
-	bool IsPointInside(Vec3f point) override;
-	bool DoesRayIntersect(Ray ray) override;
+	bool IsPointInside(const Vec3f &point) const override;
+	bool DoesRayIntersect(const Ray &ray) const override;
 };
