@@ -35,8 +35,8 @@ public:
 	static Mesh SphereMesh(float radius = 1.0f, int latitudeSegments = 16, int longitudeSegments = 32);
 
 	// Returns CLOSEST intersection in direciton of the ray
-	bool GetRayIntersection(const Ray &ray, IntersectionRecord& intersection) const;
-	bool GetRayIntersection(const Ray &ray, const Transform& parentTransform, IntersectionRecord& intersection) const;
+	bool GetRayIntersection(const Ray &ray, IntersectionRecord& intersection) const; //depricated
+	bool GetRayIntersection(const Ray &ray, const Transform& parentTransform, IntersectionRecord& intersection) const; //depricated
 
-	std::optional<IntersectionRecord> GetRayIntersection(const Ray& ray, const Transform& parentTransform) const;
+	std::optional<IntersectionRecord> GetRayIntersection(const Ray& ray, const Transform& parentTransform, float maxDistance = FLT_MAX) const;
 };

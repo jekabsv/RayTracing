@@ -1,3 +1,3 @@
 #pragma once
 
-const float TOLERANCE = 0.00001f;
+constexpr float TOLERANCE = 0.00001f;

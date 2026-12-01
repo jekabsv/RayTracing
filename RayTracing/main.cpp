@@ -7,8 +7,6 @@
 /*
 TODO
 1. Recursive TraceRay method
-2. switch CastRay to return std::optional instead of passing intersection reference
-3. Improve includes, reduce chances for circular dependencies
 */
 
 
@@ -51,31 +49,25 @@ int main()
 			//world.window.OutputColor(color);
 			
 						
-			IntersectionRecord intersection;
-			if (world.rayTracer.CastRay(ray, world.scene, intersection))
+			if (auto hit = world.rayTracer.CastRay(ray, world.scene))
 			{
 				Color FinalColor;
-				FinalColor = Color::computeLighting(intersection, world.scene);
+				FinalColor = Color::computeLighting(hit.value(), world.scene);
 
 				Vec3f lightPos = world.scene.GetLightSources()[0].Position;
-				Vec3f directionToLight = lightPos - intersection.IntersectionPoint;
+				Vec3f directionToLight = lightPos - hit->IntersectionPoint;
 
 				float bias = 0.005f;
-				const float maxDistanceToLight = 10000;
+				const float distToLight = directionToLight.Magnitude();
 
-				Vec3f shadowRayOrigin = intersection.IntersectionPoint + intersection.Normal * bias;
+				Vec3f shadowRayOrigin = hit->IntersectionPoint + hit->Normal * bias;
 
 				
 				Ray shadowRay(shadowRayOrigin, directionToLight);
 
-				IntersectionRecord shadowIntersection;
-				if (world.rayTracer.CastRay(shadowRay, world.scene, shadowIntersection))
-				{
-					if (shadowIntersection.distance > 0.001f && shadowIntersection.distance < maxDistanceToLight)
-					{
+				if(auto shadowHit = world.rayTracer.CastRay(shadowRay, world.scene, distToLight))
+					if (shadowHit->distance > 0.001f)
 						FinalColor = world.scene.AmbientColor;
-					}
-				}
 
 				world.window.OutputColor(FinalColor);
 			}

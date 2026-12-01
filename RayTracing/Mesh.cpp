@@ -120,3 +120,67 @@ bool Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, 
 
 	return intersection.Intersected;
 }
+
+std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, float maxDistance) const
+{
+	std::optional<IntersectionRecord> closest;
+
+	const Vec3f position = parentTransform.Position;
+	const Vec3f scale = parentTransform.Scale;
+	for (int i = 0; i < faces.size(); i++)
+	{
+
+		Vec3f V0 = Vertices[faces[i].VertexIndices[0]].GetTransformed(parentTransform);
+		Vec3f V1 = Vertices[faces[i].VertexIndices[1]].GetTransformed(parentTransform);
+		Vec3f V2 = Vertices[faces[i].VertexIndices[2]].GetTransformed(parentTransform);
+
+		//Moller–Trumbore or smth
+
+		Vec3f E1 = V1 - V0;
+		Vec3f E2 = V2 - V0;
+
+		Vec3f P = ray.Direction.CrossProduct(E2);
+		float dot = E1.DotProduct(P);
+
+		if (std::abs(dot) < TOLERANCE) // Parallel
+			continue;
+
+		Vec3f T = ray.Origin - V0;
+		float u = (T.DotProduct(P)) / dot;
+		if (u < 0.f || u > 1.f) // Miss
+			continue;
+
+		Vec3f Q = T.CrossProduct(E1);
+		float v = ray.Direction.DotProduct(Q) / dot;
+		if (v < 0.f || u + v > 1.f) // Miss
+			continue;
+
+		float dist = E2.DotProduct(Q) / dot;
+
+		if (dist < TOLERANCE || dist >= maxDistance) // Behind
+			continue;
+
+		if (dist < maxDistance)
+		{
+			IntersectionRecord record;
+			record.distance = dist;
+			record.faceIndex = i;
+			record.Intersected = true;
+			record.IntersectionPoint = ray.Origin + ray.Direction * dist;
+
+
+			Vec3f N0 = Normals[faces[i].NormalIndices[0]];
+			Vec3f N1 = Normals[faces[i].NormalIndices[1]];
+			Vec3f N2 = Normals[faces[i].NormalIndices[2]];
+
+			float w = 1.f - u - v;
+
+			record.Normal = (N0 * w + N1 * u + N2 * v).Normalise();
+
+			maxDistance = dist;
+			closest = record;
+		}
+	}
+
+	return closest;
+}

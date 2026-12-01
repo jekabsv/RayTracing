@@ -26,7 +26,15 @@ bool Object::DoesRayIntersectCrude(const Ray &ray) const
 	return false;
 }
 
-bool Object::GetRayIntersection(Ray ray, IntersectionRecord& intersection) const
+std::optional<IntersectionRecord> Object::GetRayIntersection(const Ray& ray, float maxDistance) const
+{
+	auto hit = mesh.GetRayIntersection(ray, transform, maxDistance);
+	if (hit)
+		hit->object = this;
+	return hit;
+}
+
+bool Object::GetRayIntersection(const Ray& ray, IntersectionRecord& intersection) const
 {
 	intersection.object = this;
 	return mesh.GetRayIntersection(ray, this->transform, intersection);;

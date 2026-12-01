@@ -26,6 +26,6 @@ public:
 
 	//Exact Precise intersection with mesh itself
 	// Returns CLOSEST intersection in direciton of the ray
-	bool GetRayIntersection(Ray ray, IntersectionRecord& intersection) const;
-
+	bool GetRayIntersection(const Ray& ray, IntersectionRecord& intersection) const;
+	std::optional<IntersectionRecord> GetRayIntersection(const Ray& ray, float maxDistance = FLT_MAX) const;
 };

@@ -26,6 +26,28 @@ bool RayTracer::CastRay(const Vec3f &Origin, const Vec3f &Direction, const Scene
 	return CastRay(Ray(Origin, Direction), scene, intersection);
 }
 
+std::optional<IntersectionRecord> RayTracer::CastRay(const Ray& ray, const Scene& scene, float maxDistance) const
+{
+	std::optional<IntersectionRecord> closest;
+
+	for(const auto& x : scene.GetObjects())
+	{
+		if (!x.DoesRayIntersectCrude(ray))
+			continue;
+		if (auto hit = x.GetRayIntersection(ray, maxDistance))
+		{
+			closest = hit;
+			maxDistance = hit->distance;
+		}
+	}
+	return closest;
+}
+
+std::optional<IntersectionRecord> RayTracer::CastRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance) const
+{
+	return CastRay(Ray(Origin, Direction), scene, maxDistance);
+}
+
 Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const Color& ambientColor, int depth) const
 {
 	if (depth <= 0)
