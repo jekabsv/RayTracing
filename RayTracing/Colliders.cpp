@@ -9,20 +9,25 @@ bool CollisionBox::IsPointInside(const Vec3f &point) const
 		std::abs(dif.z) < HalfDepth);
 }
 
-bool CollisionSphere::IsPointInside(const Vec3f &point) const
+bool CollisionSphere::DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const
 {
-	const Vec3f dif = point - CenterPos;
-	return dif.MagnitudeSquare() < Radius * Radius;
-}
-bool CollisionSphere::DoesRayIntersect(const Ray &ray) const
-{
-	const Vec3f dif = CenterPos - ray.Origin;
+	const Vec3f globalPos = CenterPos.GetTransformed(ParentTransform);
+	const float ScaledRadius = Radius * std::max(ParentTransform.Scale.x, std::max(ParentTransform.Scale.y, ParentTransform.Scale.z));
+
+	const Vec3f dif = globalPos - ray.Origin;
 	const float dot = dif.DotProduct(ray.Direction);
 	if (dot < 0)
 		return false; // ray is directional so what is behind is not taken into account
 	float DistSq = dif.MagnitudeSquare() - dot * dot;
-	if (DistSq > Radius * Radius)
+	if (DistSq > ScaledRadius * ScaledRadius)
 		return false;
 	return true;
 }
+bool CollisionSphere::IsPointInside(const Vec3f& point, const Transform& ParentTransform) const
+{
+	const Vec3f globalPos = CenterPos.GetTransformed(ParentTransform);
+	const float ScaledRadius = Radius * std::max(ParentTransform.Scale.x, std::max(ParentTransform.Scale.y, ParentTransform.Scale.z));
 
+	const Vec3f dif = point - globalPos;
+	return dif.MagnitudeSquare() < ScaledRadius * ScaledRadius;
+}

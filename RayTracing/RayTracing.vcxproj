@@ -151,6 +151,7 @@
     <ClInclude Include="Object.h" />
     <ClInclude Include="RayTracer.h" />
     <ClInclude Include="Scene.h" />
+    <ClInclude Include="Transform.h" />
     <ClInclude Include="Vectors.h" />
     <ClInclude Include="Window.h" />
     <ClInclude Include="World.h" />

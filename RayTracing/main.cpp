@@ -27,11 +27,11 @@ int main()
 	world.scene.AmbientColor = { .1f, .1f, .1f };
 
 	{
-		Object object(Mesh::SphereMesh(), Vec3f{ 0.f, 0.f, -5.f }, Color{ 1.f, 0.f, 0.f });
-		Object object2(Mesh::SphereMesh(2), Vec3f{ 1.f, -1.f, -6.5f }, Color{ 0.f, 1.f, 0.f });
+		Object object(Mesh::SphereMesh(), Transform({0.f, 0.f, -5.f}), Color{ 1.f, 0.f, 0.f });
+		Object object2(Mesh::SphereMesh(2), Transform({ 1.f, -1.f, -6.5f }), Color{ 0.f, 1.f, 0.f });
 
 		object.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
-		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
+		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(2.f, Vec3f{ 0.f, 0.f, 0.f })));
 
 		world.scene.AddObject(object);
 		world.scene.AddObject(object2);

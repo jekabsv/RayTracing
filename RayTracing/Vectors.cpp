@@ -1,4 +1,5 @@
 #include "Vectors.h"
+#include "Transform.h"
 #include <cmath>
 
 
@@ -9,6 +10,11 @@ Vec3f Vec3f::operator+(const Vec3f &other) const
 Vec3f Vec3f::operator-(const Vec3f &other) const
 {
 	return Vec3f(x - other.x, y - other.y, z - other.z);
+}
+Vec3f Vec3f::operator+=(const Vec3f& other)
+{
+	*this = *this + other;
+	return *this;
 }
 
 Vec3f Vec3f::operator+(const float scalar) const
@@ -26,6 +32,20 @@ Vec3f Vec3f::operator*(const float scalar) const
 Vec3f Vec3f::operator/(const float scalar) const
 {
 	return Vec3f(x / scalar, y / scalar, z / scalar);
+}
+Vec3f Vec3f::operator+=(const float scalar)
+{
+	x += scalar;
+	y += scalar;
+	z += scalar;
+	return *this;
+}
+Vec3f Vec3f::operator*=(const float scalar)
+{
+	x *= scalar;
+	y *= scalar;
+	z *= scalar;
+	return *this;
 }
 
 float Vec3f::MagnitudeSquare() const
@@ -46,13 +66,8 @@ Vec3f Vec3f::GetNormalised() const
 }
 Vec3f Vec3f::Normalise()
 {
-	const float len = Magnitude();
-	if (len == 0)
-		return Vec3f(0, 0, 0);
-	x = x / len;
-	y = y / len;
-	z = z / len;
-	return Vec3f(x, y, z);
+	*this = GetNormalised();
+	return *this;
 }
 
 float Vec3f::DotProduct(const Vec3f &other) const
@@ -69,6 +84,19 @@ Vec3f Vec3f::CrossProduct(const Vec3f &other) const
 bool Vec3f::IsNormalised() const
 {
 	return std::abs(MagnitudeSquare() - 1) < TOLERANCE;
+}
+
+Vec3f Vec3f::GetTransformed(const Transform& transform) const
+{
+	Vec3f transformedPoint = *this;
+	// rotation
+	transformedPoint.x *= transform.Scale.x;
+	transformedPoint.y *= transform.Scale.y;
+	transformedPoint.z *= transform.Scale.z;
+
+	transformedPoint += transform.Position;
+	
+	return transformedPoint;
 }
 
 

@@ -58,14 +58,21 @@ Mesh Mesh::SphereMesh(float radius, int latitudeSegments, int longitudeSegments)
 	return mesh;
 }
 
-bool Mesh::GetRayIntersection(Ray ray, IntersectionRecord& intersection) const
+bool Mesh::GetRayIntersection(const Ray &ray, IntersectionRecord& intersection) const
 {
-	const Vec3f position = intersection.object->position;
+	return GetRayIntersection(ray, Transform(), intersection);
+}
+
+bool Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, IntersectionRecord& intersection) const
+{
+	const Vec3f position = parentTransform.Position;
+	const Vec3f scale = parentTransform.Scale;
 	for (int i = 0; i < faces.size(); i++)
 	{
-		Vec3f V0 = Vertices[faces[i].VertexIndices[0]] + position;
-		Vec3f V1 = Vertices[faces[i].VertexIndices[1]] + position;
-		Vec3f V2 = Vertices[faces[i].VertexIndices[2]] + position;
+
+		Vec3f V0 = Vertices[faces[i].VertexIndices[0]].GetTransformed(parentTransform);
+		Vec3f V1 = Vertices[faces[i].VertexIndices[1]].GetTransformed(parentTransform);
+		Vec3f V2 = Vertices[faces[i].VertexIndices[2]].GetTransformed(parentTransform);
 
 		//Moller–Trumbore or smth
 
@@ -113,4 +120,3 @@ bool Mesh::GetRayIntersection(Ray ray, IntersectionRecord& intersection) const
 
 	return intersection.Intersected;
 }
-

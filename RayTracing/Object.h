@@ -3,16 +3,16 @@
 #include "Colliders.h"
 #include "Color.h"
 #include <memory>
-
+#include "Transform.h"
 
 class Object
 {
 	Mesh mesh;
 	std::vector<std::unique_ptr<Collider>> colliders;
 public:
-	Vec3f position = { 0, 0, 0 };
+	Transform transform = { {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f} };
 	Color color; //to be changed to material
-	Object(const Mesh &mesh, const Vec3f &position, const Color &color) : mesh(mesh), position(position), color(color) {};
+	Object(const Mesh &mesh, const Transform &transform, const Color &color) : mesh(mesh), transform(transform), color(color) {};
 	Object() = default;
 
 	const Mesh& GetMesh() const;
@@ -27,4 +27,5 @@ public:
 	//Exact Precise intersection with mesh itself
 	// Returns CLOSEST intersection in direciton of the ray
 	bool GetRayIntersection(Ray ray, IntersectionRecord& intersection) const;
+
 };

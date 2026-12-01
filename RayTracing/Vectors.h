@@ -2,6 +2,8 @@
 #include "Constants.h"
 #include <cmath>
 
+class Transform;
+
 class Vec3f
 {
 public:
@@ -10,11 +12,16 @@ public:
 	Vec3f() = default;
 	Vec3f operator+(const Vec3f &other) const;
 	Vec3f operator-(const Vec3f &other) const;
+	Vec3f operator+=(const Vec3f &other);
+
 
 	Vec3f operator+(const float scalar) const;
 	Vec3f operator-(const float scalar) const;
 	Vec3f operator*(const float scalar) const;
 	Vec3f operator/(const float scalar) const;
+	Vec3f operator+=(const float scalar);
+	Vec3f operator*=(const float scalar);
+
 
 	float MagnitudeSquare() const;
 	float Magnitude() const;
@@ -25,6 +32,8 @@ public:
 	float DotProduct(const Vec3f &other) const;
 	Vec3f CrossProduct(const Vec3f &other) const;
 	bool IsNormalised() const;
+
+	Vec3f GetTransformed(const Transform& transform) const;
 };
 
 class Vec2f

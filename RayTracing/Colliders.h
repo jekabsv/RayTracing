@@ -1,5 +1,6 @@
 #pragma once
 #include "Vectors.h"
+#include "Transform.h"
 
 class Collider
 {
@@ -10,8 +11,12 @@ public:
 	Collider() = default;
 	virtual ~Collider() = default;
 
-	virtual bool IsPointInside(const Vec3f &point) const { return false; };
-	virtual bool DoesRayIntersect(const Ray &ray) const { return false; };
+	virtual bool IsPointInside(const Vec3f &point) const { return IsPointInside(point, Transform()); };
+	virtual bool DoesRayIntersect(const Ray &ray) const { return DoesRayIntersect(ray, Transform()); };
+
+	virtual bool IsPointInside(const Vec3f& point, const Transform& ParentTransform) const { return false; };
+	virtual bool DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const { return false; };
+
 };
 class CollisionBox : public Collider
 {
@@ -33,6 +38,6 @@ public:
 	CollisionSphere(float Radius, Vec3f CenterPos) : Radius(Radius), Collider(CenterPos) {};
 	CollisionSphere() = default;
 
-	bool IsPointInside(const Vec3f &point) const override;
-	bool DoesRayIntersect(const Ray &ray) const override;
+	bool IsPointInside(const Vec3f& point, const Transform& ParentTransform) const override;
+	bool DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const override;
 };

@@ -13,20 +13,15 @@ void Object::AddCollider(std::unique_ptr<Collider> collider)
 
 bool Object::DoesPointIntersectCrude(const Vec3f &point) const
 {
-	Vec3f localPoint = point - position;
 	for (const auto& x : colliders)
-		if (x->IsPointInside(localPoint))
+		if (x->IsPointInside(point, transform))
 			return true;
 	return false;
 }
 bool Object::DoesRayIntersectCrude(const Ray &ray) const
 {
-	Ray localRay;
-	localRay.Origin = ray.Origin - position;
-	localRay.Direction = ray.Direction;
-
 	for (const auto& x : colliders)
-		if (x->DoesRayIntersect(localRay))
+		if (x->DoesRayIntersect(ray, transform))
 			return true;
 	return false;
 }
@@ -34,5 +29,5 @@ bool Object::DoesRayIntersectCrude(const Ray &ray) const
 bool Object::GetRayIntersection(Ray ray, IntersectionRecord& intersection) const
 {
 	intersection.object = this;
-	return mesh.GetRayIntersection(ray, intersection);;
+	return mesh.GetRayIntersection(ray, this->transform, intersection);;
 }

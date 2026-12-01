@@ -10,6 +10,8 @@ bool RayTracer::CastRay(const Ray &ray, const Scene& scene, IntersectionRecord& 
 	IntersectionRecord A;
 	for (const auto& x : scene.GetObjects())
 	{
+		if (!x.DoesRayIntersectCrude(ray))
+			continue;
 		IntersectionRecord B;
 		x.GetRayIntersection(ray, B);
 		if (B.distance < A.distance)
@@ -32,8 +34,6 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const Color& ambie
 	IntersectionRecord intersection;
 	if (!CastRay(ray, scene, intersection))
 		return ambientColor;
-
-
 
 	return Color();
 }

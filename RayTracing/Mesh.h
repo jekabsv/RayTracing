@@ -1,7 +1,9 @@
 #pragma once
 #include <vector>
 #include <array>
+#include <optional>
 #include "Vectors.h"
+#include "Transform.h"
 
 struct IntersectionRecord;
 
@@ -25,7 +27,7 @@ class Mesh
 public:
 	Mesh() = default;
 	std::vector<Vec3f> Vertices;
-	std::vector<Vec3f> UVs;
+	std::vector<Vec2f> UVs;
 	std::vector<Vec3f> Normals;
 	std::vector<Face> faces;
 
@@ -33,5 +35,8 @@ public:
 	static Mesh SphereMesh(float radius = 1.0f, int latitudeSegments = 16, int longitudeSegments = 32);
 
 	// Returns CLOSEST intersection in direciton of the ray
-	bool GetRayIntersection(Ray ray, IntersectionRecord& intersection) const;
+	bool GetRayIntersection(const Ray &ray, IntersectionRecord& intersection) const;
+	bool GetRayIntersection(const Ray &ray, const Transform& parentTransform, IntersectionRecord& intersection) const;
+
+	std::optional<IntersectionRecord> GetRayIntersection(const Ray& ray, const Transform& parentTransform) const;
 };
