@@ -26,14 +26,12 @@ int main()
 	world.window.AmbientColor = { .1f, .1f, .1f };
 
 	{
-		Object object(Mesh::SphereMesh(), Vec3f{ 0.f, 0.f, -5.f });
-		Object object2(Mesh::SphereMesh(), Vec3f{ 2.f, -2.f, -7.5f });
+		Object object(Mesh::SphereMesh(), Vec3f{ 0.f, 0.f, -5.f }, Color{ 1.f, 0.f, 0.f });
+		Object object2(Mesh::SphereMesh(), Vec3f{ 2.f, -2.f, -7.5f }, Color{ 0.f, 1.f, 0.f });
 
 		object.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 
-		object.color = Color{ 1.f, 0.f, 0.f };
-		object2.color = Color{ 0.f, 1.f, 0.f };
 
 		world.scene.Objects.push_back(std::move(object));
 		world.scene.Objects.push_back(std::move(object2));

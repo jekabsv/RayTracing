@@ -12,7 +12,7 @@ class Object
 public:
 	Vec3f position = { 0, 0, 0 };
 	Color color; //to be changed to material
-	Object(Mesh mesh, Vec3f position) : mesh(mesh), position(position) {};
+	Object(Mesh mesh, Vec3f position, Color color) : mesh(mesh), position(position), color(color) {};
 	Object() = default;
 
 	const Mesh& GetMesh() const;

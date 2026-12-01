@@ -3,7 +3,6 @@
 #include <array>
 #include "Vectors.h"
 
-class Ray;
 struct IntersectionRecord;
 
 struct Face

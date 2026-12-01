@@ -1,6 +1,6 @@
 #pragma once
 #include "Constants.h"
-#include "algorithm"
+#include <cmath>
 
 class Vec3f
 {
