@@ -20,6 +20,7 @@ public:
 	constexpr Material(Color albedo, Color specular, float roughness, float transmission, float indexOfRefraction, Color emission = { 0.f, 0.f, 0.f }) :
 		albedo(albedo), specular(specular), roughness(roughness), transmission(transmission), indexOfRefraction(indexOfRefraction), emission(emission) {};
 	constexpr Material(Color albedo) : albedo(albedo) {};
+	
 	constexpr Material() = default;
 
 	float SetRoughness(float Ns);

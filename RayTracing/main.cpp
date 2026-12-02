@@ -10,13 +10,26 @@ TODO
 1. Recursive TraceRay method
 */
 
-
 int main()
 {
 	World world;
 	world.assets.AddMaterial(Material(), "default");
-	world.assets.AddMaterial(Material({ 1.f, 0.f, 0.f }), "RED");
-	world.assets.AddMaterial(Material({ 0.f, 1.f, 0.f }), "GREEN");
+
+	Material red;
+	red.albedo = Color(1.f, 0.f, 0.f);
+	red.specular = Color(0.f);
+	red.roughness = 0.5f;
+	red.transmission = 0.5f;
+	red.indexOfRefraction = 1.5f;
+	world.assets.AddMaterial(red, "RED");
+
+	Material green;
+	green.albedo = Color(0.f, 1.f, 0.f);
+	green.specular = Color(0.75f);
+	green.roughness = 0.2f;
+	green.transmission = 0.0f;
+	green.indexOfRefraction = 1.5f;
+	world.assets.AddMaterial(green, "GREEN");
 
 
 	world.camera.SetPosition({ 0, 0, 0 });
@@ -24,7 +37,7 @@ int main()
 	if (!world.camera.SetFOV(std::numbers::pi_v<float> / 2))
 		std::cout << "Couldnt set FOV!!!!!\n";
 	
-	if (!world.window.SetDimensions({ 256 * 4, 256 * 4}))
+	if (!world.window.SetDimensions({ 256 * 2, 256 * 2}))
 		std::cout << "Couldnt set dimensions, File already open\n";
 	world.window.OpenFile("test.ppm");
 	world.window.InitPPM();
@@ -32,7 +45,7 @@ int main()
 
 	{
 		Object object(Mesh::SphereMesh(1, "RED"), Transform({0.f, 0.f, -5.f}));
-		Object object2(Mesh::SphereMesh(2, "GREEN"), Transform({ 1.f, -1.f, -6.5f }));
+		Object object2(Mesh::SphereMesh(2, "GREEN"), Transform({ 1.5f, -1.f, -7.5f }));
 
 		object.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(2.f, Vec3f{ 0.f, 0.f, 0.f })));
@@ -51,14 +64,43 @@ int main()
 		{
 			Ray ray = world.rayTracer.GetRayForPixel(i, j, world.window, world.camera);
 
-			//auto color = world.rayTracer.TraceRay(ray, world.scene, world.window.AmbientColor, 16);
-			//world.window.OutputColor(color);
-			
+			auto color = world.rayTracer.TraceRay(ray, world.scene, world.assets, 8);
+			color.Clamp();
+			world.window.OutputColor(color);
+
+
+			//if (auto hit = world.rayTracer.CastRay(ray, world.scene))
+			//{
+			//	const Material* material = world.assets.GetMaterial(hit->material);
+			//	Vec3f n = hit->Normal;
+			//	/*const bool entering = hit->entering;
+			//	if (!entering)
+			//		n = -n;
+			//	hit->Normal = n;*/
+
+
+			//	std::vector<const LightSource*> visibleSources;
+			//	for (const auto& x : world.scene.GetLightSources())
+			//	{
+			//		Vec3f directionToLight = x.Position - hit->IntersectionPoint;
+			//		float distToLight = directionToLight.Magnitude();
+
+			//		Vec3f shadowOrigin = hit->IntersectionPoint + n * RAY_ORIGIN_OFFSET_BIAS;
+			//		if (world.rayTracer.IsLightSourceVisible(shadowOrigin, x, world.scene, distToLight))
+			//			visibleSources.push_back(&x);
+			//	}
+			//	Color FinalColor = Color::computeLocalLighting(hit.value(), world.scene, material, visibleSources, -ray.Direction);
+			//	world.window.OutputColor(FinalColor);
+			//}
+			//else
+			//{
+			//	world.window.OutputColor(world.scene.AmbientColor);
+			//}
 						
-			if (auto hit = world.rayTracer.CastRay(ray, world.scene))
+			/*if (auto hit = world.rayTracer.CastRay(ray, world.scene))
 			{
 				Color FinalColor;
-				FinalColor = Color::computeLocalLighting(hit.value(), world.scene, world.assets);
+				FinalColor = Color::computeLocalLighting(hit.value(), world.scene, world.assets, -ray.Direction);
 
 				Vec3f lightPos = world.scene.GetLightSources()[0].Position;
 				Vec3f directionToLight = lightPos - hit->IntersectionPoint;
@@ -68,7 +110,7 @@ int main()
 				
 				Ray shadowRay(shadowRayOrigin, directionToLight);
 
-				if(auto shadowHit = world.rayTracer.CastRay(shadowRay, world.scene, distToLight))
+				if(auto shadowHit = world.rayTracer.CastRay(shadowRay, world.scene, FLT_MAX))
 					if (shadowHit->distance > 0.001f)
 						FinalColor = world.scene.AmbientColor;
 
@@ -77,7 +119,9 @@ int main()
 			else
 			{
 				world.window.OutputColor(world.scene.AmbientColor);
-			}
+			}*/
+
+
 		}
 		world.window.NewLine();
 	}

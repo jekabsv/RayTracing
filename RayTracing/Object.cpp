@@ -34,8 +34,7 @@ std::optional<IntersectionRecord> Object::GetRayIntersection(const Ray& ray, flo
 	return hit;
 }
 
-bool Object::GetRayIntersection(const Ray& ray, IntersectionRecord& intersection) const
+bool Object::DoesRayIntersect(const Ray& ray, float maxDistance) const
 {
-	intersection.object = this;
-	return mesh.GetRayIntersection(ray, this->transform, intersection);;
+	return mesh.DoesRayIntersect(ray, transform, maxDistance);
 }

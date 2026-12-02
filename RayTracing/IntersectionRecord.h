@@ -15,4 +15,5 @@ struct IntersectionRecord
 	const Object* object = nullptr;
 	StringId material;
 	int faceIndex = 0;
+	bool entering;
 };
