@@ -18,7 +18,7 @@ int main()
 	if (!world.camera.SetFOV(std::numbers::pi / 2))
 		std::cout << "Couldnt set FOV!!!!!\n";
 	
-	if (!world.window.SetDimensions({ 256 * 2, 256 * 2}))
+	if (!world.window.SetDimensions({ 256 * 4, 256 * 4}))
 		std::cout << "Couldnt set dimensions, File already open\n";
 	world.window.OpenFile("test.ppm");
 	world.window.InitPPM();
@@ -56,12 +56,9 @@ int main()
 
 				Vec3f lightPos = world.scene.GetLightSources()[0].Position;
 				Vec3f directionToLight = lightPos - hit->IntersectionPoint;
-
-				float bias = 0.005f;
 				const float distToLight = directionToLight.Magnitude();
 
-				Vec3f shadowRayOrigin = hit->IntersectionPoint + hit->Normal * bias;
-
+				Vec3f shadowRayOrigin = hit->IntersectionPoint + hit->Normal * RAY_ORIGIN_OFFSET_BIAS;
 				
 				Ray shadowRay(shadowRayOrigin, directionToLight);
 

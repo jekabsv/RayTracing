@@ -42,7 +42,6 @@ std::optional<IntersectionRecord> RayTracer::CastRay(const Ray& ray, const Scene
 	}
 	return closest;
 }
-
 std::optional<IntersectionRecord> RayTracer::CastRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance) const
 {
 	return CastRay(Ray(Origin, Direction), scene, maxDistance);
@@ -53,8 +52,7 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const Color& ambie
 	if (depth <= 0)
 		return ambientColor;
 
-	IntersectionRecord intersection;
-	if (!CastRay(ray, scene, intersection))
+	if (!CastRay(ray, scene))
 		return ambientColor;
 
 	return Color();
@@ -70,7 +68,7 @@ Vec3f RayTracer::GetRayDirectionForPixel(int x, int y, const Window& window, con
 	const float _y = (1.0f - 2.0f * (x + 0.5f) / window.GetDimensions().y) * scale;
 
 	Vec3f direction(_x, _y, -1.0f);
-	direction.Normalise();
+	direction.Normalize();
 	return direction;
 }
 

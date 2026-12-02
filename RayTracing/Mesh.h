@@ -4,6 +4,7 @@
 #include <optional>
 #include "Vectors.h"
 #include "Transform.h"
+#include "Ray.h"
 
 struct IntersectionRecord;
 

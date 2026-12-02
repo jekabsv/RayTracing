@@ -22,8 +22,8 @@ bool Camera::SetPosition(const Vec3f& Position)
 bool Camera::SetDirection(const Vec3f& Direction)
 {
     this->Direction = Direction;
-    if (this->Direction.IsNormalised())
-        this->Direction.Normalise();
+    if (this->Direction.IsNormalized())
+        this->Direction.Normalize();
     return true;
 }
 bool Camera::SetFOV(float FOV)

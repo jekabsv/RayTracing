@@ -114,7 +114,7 @@ bool Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, 
 
 			float w = 1.f - u - v;
 
-			intersection.Normal = (N0 * w + N1 * u + N2 * v).Normalise();
+			intersection.Normal = (N0 * w + N1 * u + N2 * v).Normalize();
 		}
 	}
 
@@ -175,7 +175,7 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 
 			float w = 1.f - u - v;
 
-			record.Normal = (N0 * w + N1 * u + N2 * v).Normalise();
+			record.Normal = (N0 * w + N1 * u + N2 * v).Normalize();
 
 			maxDistance = dist;
 			closest = record;

@@ -16,11 +16,14 @@ public:
 	void OpenFile(const std::string &FileName);
 	void SetFormat(const std::string &Format);
 	void SetMaxRGB(int MaxRGB);
-	void InitPPM();
-	void OutputColor(const Color &color);
-	void NewLine();
 	bool SetDimensions(const Vec2f &Dimensions);
+
 	Vec2f GetDimensions() const;
+
+	void InitPPM();
+	bool OutputColor(const Color &color);
+	bool NewLine();
+
 	void CloseFile();
 	bool IsFileOpen();
 };

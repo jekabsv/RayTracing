@@ -22,16 +22,24 @@ void Window::InitPPM()
 	out << Dimensions.x << ' ' << Dimensions.y<< '\n';
 	out << MaxRGB << '\n';
 }
-void Window::OutputColor(const Color &color)
+bool Window::OutputColor(const Color &color)
 {
+	if (!out.is_open()) {
+		return false;
+	}
 	out << (int)(std::clamp(color.r, 0.f, 1.f) * 255) << ' '
 		<< (int)(std::clamp(color.g, 0.f, 1.f) * 255) << ' '
 		<< (int)(std::clamp(color.b, 0.f, 1.f) * 255) << "    ";
+	return true;
 }
 
-void Window::NewLine()
+bool Window::NewLine()
 {
+	if (!out.is_open()) {
+		return false;
+	}
 	out << '\n';
+	return true;
 }
 
 bool Window::SetDimensions(const Vec2f &Dimensions)

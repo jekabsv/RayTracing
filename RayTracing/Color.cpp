@@ -32,11 +32,11 @@ Color Color::computeLighting(const IntersectionRecord& intersection, const Scene
 	for (const auto& light : scene.GetLightSources())
 	{
 		Vec3f LightDir = light.Position - intersection.IntersectionPoint;
-		LightDir.Normalise();
+		LightDir.Normalize();
 
 		float diffuse = std::max(LightDir.DotProduct(intersection.Normal), 0.f);
 
-		FinalColor = FinalColor + (light.color * intersection.object->color * diffuse);
+		FinalColor += (light.color * intersection.object->color * diffuse);
 	}
 
 	return FinalColor;

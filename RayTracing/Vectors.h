@@ -8,33 +8,172 @@ class Vec3f
 {
 public:
 	float x = 0.f, y = 0.f, z = 0.f;
-	Vec3f(float x, float y, float z) : x(x), y(y), z(z) {};
-	Vec3f() = default;
-	Vec3f operator+(const Vec3f &other) const;
-	Vec3f operator-(const Vec3f &other) const;
-	Vec3f operator+=(const Vec3f &other);
+
+	constexpr Vec3f(float x, float y, float z) : x(x), y(y), z(z) {};
+	constexpr Vec3f() = default;
+
+	constexpr Vec3f operator+(const Vec3f& other) const;
+	constexpr Vec3f operator-(const Vec3f& other) const;
+	constexpr Vec3f operator*(const Vec3f& other) const;
+	constexpr Vec3f operator/(const Vec3f& other) const;
+
+	constexpr Vec3f operator+=(const Vec3f& other);
+	constexpr Vec3f operator-=(const Vec3f& other);
+	constexpr Vec3f operator*=(const Vec3f& other);
+	constexpr Vec3f operator/=(const Vec3f& other);
 
 
-	Vec3f operator+(const float scalar) const;
-	Vec3f operator-(const float scalar) const;
-	Vec3f operator*(const float scalar) const;
-	Vec3f operator/(const float scalar) const;
-	Vec3f operator+=(const float scalar);
-	Vec3f operator*=(const float scalar);
+	constexpr Vec3f operator+(const float scalar) const;
+	constexpr Vec3f operator-(const float scalar) const;
+	constexpr Vec3f operator*(const float scalar) const;
+	constexpr Vec3f operator/(const float scalar) const;
+
+	constexpr Vec3f operator+=(const float scalar);
+	constexpr Vec3f operator-=(const float scalar);
+	constexpr Vec3f operator*=(const float scalar);
+	constexpr Vec3f operator/=(const float scalar);
+	
+	constexpr Vec3f operator-() const;
+	constexpr Vec3f operator+() const;
 
 
-	float MagnitudeSquare() const;
+	constexpr float MagnitudeSq() const;
 	float Magnitude() const;
 
-	Vec3f GetNormalised() const;
-	Vec3f Normalise();
+	Vec3f GetNormalized() const;
+	Vec3f Normalize();
 
-	float DotProduct(const Vec3f &other) const;
-	Vec3f CrossProduct(const Vec3f &other) const;
-	bool IsNormalised() const;
+	constexpr float DotProduct(const Vec3f &other) const;
+	constexpr Vec3f CrossProduct(const Vec3f &other) const;
+	bool IsNormalized() const;
 
 	Vec3f GetTransformed(const Transform& transform) const;
 };
+
+inline constexpr Vec3f Vec3f::operator+(const Vec3f& other) const
+{
+	return Vec3f(x + other.x, y + other.y, z + other.z);
+}
+inline constexpr Vec3f Vec3f::operator-(const Vec3f& other) const
+{
+	return Vec3f(x - other.x, y - other.y, z - other.z);
+}
+inline constexpr Vec3f Vec3f::operator*(const Vec3f& other) const
+{
+	return Vec3f(x * other.x, y * other.y, z * other.z);
+}
+inline constexpr Vec3f Vec3f::operator/(const Vec3f& other) const
+{
+	return Vec3f(x / other.x, y / other.y, z / other.z);
+}
+
+inline constexpr Vec3f Vec3f::operator+=(const Vec3f& other)
+{
+	*this = *this + other;
+	return *this;
+}
+inline constexpr Vec3f Vec3f::operator-=(const Vec3f& other)
+{
+	*this = *this - other;
+	return *this;
+}
+inline constexpr Vec3f Vec3f::operator*=(const Vec3f& other)
+{
+	*this = *this * other;
+	return *this;
+}
+inline constexpr Vec3f Vec3f::operator/=(const Vec3f& other)
+{
+	*this = *this / other;
+	return *this;
+}
+
+inline constexpr Vec3f Vec3f::operator+(const float scalar) const
+{
+	return Vec3f(x + scalar, y + scalar, z + scalar);
+}
+inline constexpr Vec3f Vec3f::operator-(const float scalar) const
+{
+	return Vec3f(x - scalar, y - scalar, z - scalar);
+}
+inline constexpr Vec3f Vec3f::operator*(const float scalar) const
+{
+	return Vec3f(scalar * x, scalar * y, scalar * z);
+}
+inline constexpr Vec3f Vec3f::operator/(const float scalar) const
+{
+	return Vec3f(x / scalar, y / scalar, z / scalar);
+}
+
+inline constexpr Vec3f Vec3f::operator+=(const float scalar)
+{
+	*this = *this + scalar;
+	return *this;
+}
+inline constexpr Vec3f Vec3f::operator-=(const float scalar)
+{
+	*this = *this - scalar;
+	return *this;
+}
+inline constexpr Vec3f Vec3f::operator*=(const float scalar)
+{
+	*this = *this * scalar;
+	return *this;
+}
+inline constexpr Vec3f Vec3f::operator/=(const float scalar)
+{
+	*this = *this / scalar;
+	return *this;
+}
+
+inline constexpr Vec3f Vec3f::operator-() const
+{
+	return Vec3f(-x, -y, -z);
+}
+inline constexpr Vec3f Vec3f::operator+() const
+{
+	return *this;
+}
+
+inline constexpr float Vec3f::MagnitudeSq() const
+{
+	return (x * x + y * y + z * z);
+}
+inline float Vec3f::Magnitude() const
+{
+	return std::sqrt(MagnitudeSq());
+}
+
+inline Vec3f Vec3f::GetNormalized() const
+{
+	const float len = Magnitude();
+	if (len == 0)
+		return Vec3f(0, 0, 0);
+	return Vec3f(x / len, y / len, z / len);
+}
+inline Vec3f Vec3f::Normalize()
+{
+	*this = GetNormalized();
+	return *this;
+}
+inline constexpr float Vec3f::DotProduct(const Vec3f& other) const
+{
+	return x * other.x + y * other.y + z * other.z;
+}
+inline constexpr Vec3f Vec3f::CrossProduct(const Vec3f& other) const
+{
+	return Vec3f(y * other.z - z * other.y,
+		z * other.x - x * other.z,
+		x * other.y - y * other.x);
+}
+
+inline bool Vec3f::IsNormalized() const
+{
+	return std::abs(MagnitudeSq() - 1) < TOLERANCE;
+}
+
+
+
 
 class Vec2f
 {
@@ -50,22 +189,9 @@ public:
 	Vec2f operator*(const float scalar) const;
 	Vec2f operator/(const float scalar) const;
 
-	float MagnitudeSquare() const;
+	float MagnitudeSq() const;
 	float Magnitude() const;
 
-	Vec2f GetNormalised() const;
-	Vec2f Normalise();
-};
-
-class Ray
-{
-public:
-	Vec3f Direction = { 0.f, 0.f, 0.f };
-	Vec3f Origin = { 0.f, 0.f, 0.f };
-
-	Ray(Vec3f Origin, Vec3f Direction) : Direction(Direction), Origin(Origin) {
-		if (!Direction.IsNormalised())
-			this->Direction.Normalise();
-	}
-	Ray() = default; // probably not safe as i can do not normalised, but oh well
+	Vec2f GetNormalized() const;
+	Vec2f Normalize();
 };

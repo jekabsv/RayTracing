@@ -1,6 +1,7 @@
 #pragma once
 #include "Vectors.h"
 #include "Transform.h"
+#include "Ray.h"
 
 class Collider
 {
