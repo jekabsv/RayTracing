@@ -5,6 +5,7 @@
 #include "Vectors.h"
 #include "Transform.h"
 #include "Ray.h"
+#include "StringId.h"
 
 struct IntersectionRecord;
 
@@ -20,7 +21,7 @@ public:
 	std::array<int, 3> VertexIndices;
 	std::array<int, 3> UVIndices;
 	std::array<int, 3> NormalIndices;
-	// Material
+	StringId MaterialName;
 };
 
 class Mesh

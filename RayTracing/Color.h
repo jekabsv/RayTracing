@@ -9,14 +9,34 @@ class Color
 public:
 	float r = 0.f, g = 0.f, b = 0.f;
 
-	Color() = default;
-	Color(float r,float g,float b) : r(r), g(g), b(b) {};
-	Color operator*(const Color &other) const;
-	Color operator+(const Color &other) const;
-	Color operator+=(const Color& other);
+	constexpr Color() = default;
+	constexpr Color(float r,float g,float b) : r(r), g(g), b(b) {};
+	constexpr Color operator*(const Color &other) const;
+	constexpr Color operator+(const Color &other) const;
+	constexpr Color operator+=(const Color& other);
 
-	Color operator*(const float scalar) const;
+	constexpr Color operator*(const float scalar) const;
 
 
 	static Color computeLighting(const IntersectionRecord& intersection, const Scene& scene);
 };
+
+inline constexpr Color Color::operator*(const Color& other) const
+{
+	return Color(r * other.r, g * other.g, b * other.b);
+}
+inline constexpr Color Color::operator+(const Color& other) const
+{
+	return Color(r + other.r, g + other.g, b + other.b);
+}
+inline constexpr Color Color::operator+=(const Color& other)
+{
+	*this = *this + other;
+	return *this;
+}
+
+inline constexpr Color Color::operator*(const float scalar) const
+{
+	return Color(r * scalar, g * scalar, b * scalar);
+}
+

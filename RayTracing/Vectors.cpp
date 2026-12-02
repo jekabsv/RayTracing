@@ -1,7 +1,7 @@
 #include "Vectors.h"
 #include "Transform.h"
 #include <cmath>
-
+#include <ostream>
 
 
 
@@ -69,4 +69,9 @@ Vec2f Vec2f::Normalize()
 	x /= len;
 	y /= len;
 	return Vec2f(x, y);
+}
+
+std::ostream& operator<<(std::ostream& os, const Vec3f& v)
+{
+	return os << "( " << v.x << ", " << v.y << ", " << v.z << " )\n";
 }

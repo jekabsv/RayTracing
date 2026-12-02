@@ -4,26 +4,8 @@
 #include "Scene.h"
 #include <algorithm>
 
-Color Color::operator*(const Color &other) const
-{
-	return Color(r * other.r, g * other.g, b * other.b);
-}
-Color Color::operator+(const Color &other) const
-{
-	return Color(r + other.r, g + other.g, b + other.b);
-}
-Color Color::operator+=(const Color& other)
-{
-	r += other.r;
-	g += other.g;
-	b += other.b;
-	return Color(r, g, b);
-}
 
-Color Color::operator*(const float scalar) const
-{
-	return Color(r * scalar, g * scalar, b * scalar);
-}
+
 
 Color Color::computeLighting(const IntersectionRecord& intersection, const Scene& scene)
 {

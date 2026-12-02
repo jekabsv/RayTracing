@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <string_view>
-#include <hash_map>
+#include <functional>
 
 struct StringId
 {

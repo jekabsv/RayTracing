@@ -1,6 +1,8 @@
 #pragma once
 #include "Constants.h"
 #include <cmath>
+#include <iosfwd>
+
 
 class Transform;
 
@@ -36,6 +38,7 @@ public:
 	constexpr Vec3f operator-() const;
 	constexpr Vec3f operator+() const;
 
+	friend std::ostream& operator<<(std::ostream& os, const Vec3f& v);
 
 	constexpr float MagnitudeSq() const;
 	float Magnitude() const;
@@ -46,6 +49,8 @@ public:
 	constexpr float DotProduct(const Vec3f &other) const;
 	constexpr Vec3f CrossProduct(const Vec3f &other) const;
 	bool IsNormalized() const;
+
+	const Vec3f Abs() const;
 
 	Vec3f GetTransformed(const Transform& transform) const;
 };
@@ -170,6 +175,11 @@ inline constexpr Vec3f Vec3f::CrossProduct(const Vec3f& other) const
 inline bool Vec3f::IsNormalized() const
 {
 	return std::abs(MagnitudeSq() - 1) < TOLERANCE;
+}
+
+inline const Vec3f Vec3f::Abs() const
+{
+	return Vec3f(std::abs(x), std::abs(y), std::abs(z));
 }
 
 

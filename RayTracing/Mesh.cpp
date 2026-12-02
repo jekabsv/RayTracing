@@ -60,7 +60,7 @@ Mesh Mesh::SphereMesh(float radius, int latitudeSegments, int longitudeSegments)
 
 bool Mesh::GetRayIntersection(const Ray &ray, IntersectionRecord& intersection) const
 {
-	return GetRayIntersection(ray, Transform(), intersection);
+	return GetRayIntersection(ray, Transform::UnitTransform(), intersection);
 }
 
 bool Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, IntersectionRecord& intersection) const

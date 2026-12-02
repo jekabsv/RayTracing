@@ -12,8 +12,8 @@ public:
 	Collider() = default;
 	virtual ~Collider() = default;
 
-	virtual bool IsPointInside(const Vec3f &point) const { return IsPointInside(point, Transform()); };
-	virtual bool DoesRayIntersect(const Ray &ray) const { return DoesRayIntersect(ray, Transform()); };
+	virtual bool IsPointInside(const Vec3f &point) const { return IsPointInside(point, Transform::UnitTransform()); };
+	virtual bool DoesRayIntersect(const Ray &ray) const { return DoesRayIntersect(ray, Transform::UnitTransform()); };
 
 	virtual bool IsPointInside(const Vec3f& point, const Transform& ParentTransform) const { return false; };
 	virtual bool DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const { return false; };
