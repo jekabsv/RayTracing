@@ -23,10 +23,6 @@ Vec3f Vec3f::GetTransformed(const Transform& transform) const
 
 
 
-
-
-
-
 Vec2f Vec2f::operator+(const Vec2f &other) const
 {
 	return Vec2f(x + other.x, y + other.y);

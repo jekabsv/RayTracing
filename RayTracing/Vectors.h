@@ -195,3 +195,54 @@ public:
 	Vec2f GetNormalized() const;
 	Vec2f Normalize();
 };
+
+
+
+class Vec2i
+{
+	int x = 0, y = 0;
+	constexpr Vec2i(float x, float y) : x(x), y(y) {};
+	constexpr Vec2i() = default;
+	constexpr Vec2i operator+(const Vec2i& other) const;
+	constexpr Vec2i operator-(const Vec2i& other) const;
+
+	constexpr Vec2i operator+(const float scalar) const;
+	constexpr Vec2i operator-(const float scalar) const;
+	constexpr Vec2i operator*(const float scalar) const;
+	constexpr Vec2i operator/(const float scalar) const;
+
+	/*float MagnitudeSq() const;
+	float Magnitude() const;
+
+	Vec2i GetNormalized() const;
+	Vec2i Normalize();*/
+};
+
+
+inline constexpr Vec2i Vec2i::operator+(const Vec2i& other) const
+{
+	return Vec2i(x + other.x, y + other.y);
+}
+inline constexpr Vec2i Vec2i::operator-(const Vec2i& other) const
+{
+	return Vec2i(x - other.x, y - other.y);
+}
+
+inline constexpr Vec2i Vec2i::operator+(const float scalar) const
+{
+	return Vec2i(x + scalar, y + scalar);
+}
+inline constexpr Vec2i Vec2i::operator-(const float scalar) const
+{
+	return Vec2i(x - scalar, y - scalar);
+}
+inline constexpr Vec2i Vec2i::operator*(const float scalar) const
+{
+	return Vec2i(x * scalar, y * scalar);
+}
+inline constexpr Vec2i Vec2i::operator/(const float scalar) const
+{
+	return Vec2i(x / scalar, y / scalar);
+}
+
+
