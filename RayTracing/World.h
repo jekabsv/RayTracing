@@ -3,6 +3,7 @@
 #include "Camera.h"
 #include "Window.h"
 #include "RayTracer.h"
+#include "AssetManager.h"
 
 class World
 {
@@ -11,4 +12,5 @@ public:
 	Camera camera;
 	Window window;
 	RayTracer rayTracer;
+	AssetManager assets;
 };

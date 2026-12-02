@@ -3,6 +3,7 @@
 #include "World.h"
 #include "Colliders.h"
 #include "IntersectionRecord.h"
+#include "Material.h"
 
 /*
 TODO
@@ -13,6 +14,11 @@ TODO
 int main()
 {
 	World world;
+	world.assets.AddMaterial(Material(), "default");
+	world.assets.AddMaterial(Material({ 1.f, 0.f, 0.f }), "RED");
+	world.assets.AddMaterial(Material({ 0.f, 1.f, 0.f }), "GREEN");
+
+
 	world.camera.SetPosition({ 0, 0, 0 });
 	world.camera.SetDirection({ 0, 0, -1.f });
 	if (!world.camera.SetFOV(std::numbers::pi_v<float> / 2))
@@ -25,8 +31,8 @@ int main()
 	world.scene.AmbientColor = { .1f, .1f, .1f };
 
 	{
-		Object object(Mesh::SphereMesh(), Transform({0.f, 0.f, -5.f}), Color{ 1.f, 0.f, 0.f });
-		Object object2(Mesh::SphereMesh(2), Transform({ 1.f, -1.f, -6.5f }), Color{ 0.f, 1.f, 0.f });
+		Object object(Mesh::SphereMesh(1, "RED"), Transform({0.f, 0.f, -5.f}));
+		Object object2(Mesh::SphereMesh(2, "GREEN"), Transform({ 1.f, -1.f, -6.5f }));
 
 		object.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(1.f, Vec3f{ 0.f, 0.f, 0.f })));
 		object2.AddCollider(std::make_unique<CollisionSphere>(CollisionSphere(2.f, Vec3f{ 0.f, 0.f, 0.f })));
@@ -52,7 +58,7 @@ int main()
 			if (auto hit = world.rayTracer.CastRay(ray, world.scene))
 			{
 				Color FinalColor;
-				FinalColor = Color::computeLighting(hit.value(), world.scene);
+				FinalColor = Color::computeLocalLighting(hit.value(), world.scene, world.assets);
 
 				Vec3f lightPos = world.scene.GetLightSources()[0].Position;
 				Vec3f directionToLight = lightPos - hit->IntersectionPoint;

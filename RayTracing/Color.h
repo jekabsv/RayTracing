@@ -2,7 +2,7 @@
 
 struct IntersectionRecord;
 class Scene;
-
+class AssetManager;
 
 class Color
 {
@@ -18,7 +18,8 @@ public:
 	constexpr Color operator*(const float scalar) const;
 
 
-	static Color computeLighting(const IntersectionRecord& intersection, const Scene& scene);
+	//static Color computeLocalLighting(const IntersectionRecord& intersection, const Scene& scene);//depricated
+	static Color computeLocalLighting(const IntersectionRecord& intersection, const Scene& scene, const AssetManager& assets);
 };
 
 inline constexpr Color Color::operator*(const Color& other) const

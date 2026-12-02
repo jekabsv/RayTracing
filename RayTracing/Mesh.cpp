@@ -4,61 +4,9 @@
 #include "Object.h"
 #include <cmath>
 #include <numbers>
+#include "StringId.h"
 
-
-Mesh Mesh::SphereMesh(float radius, int latitudeSegments, int longitudeSegments)
-{
-	Mesh mesh;
-
-	for (int i = 0; i <= latitudeSegments; i++)
-	{
-		float theta = i * static_cast<float>(std::numbers::pi) / latitudeSegments;
-		float sinTheta = std::sin(theta);
-		float cosTheta = std::cos(theta);
-
-		for (int j = 0; j <= longitudeSegments; ++j)
-		{
-			float phi = j * 2.0f * static_cast<float>(std::numbers::pi) / longitudeSegments;
-			float x = std::cos(phi) * sinTheta;
-			float y = cosTheta;
-			float z = std::sin(phi) * sinTheta;
-
-			Vec3f pos(x * radius, y * radius, z * radius);
-			mesh.Vertices.push_back(pos);
-			mesh.Normals.push_back(Vec3f(x, y, z));
-		}
-	}
-
-	for (int i = 0; i < latitudeSegments; ++i)
-	{
-		for (int j = 0; j < longitudeSegments; ++j)
-		{
-			int current = i * (longitudeSegments + 1) + j;
-			int next = current + longitudeSegments + 1;
-
-			int idx1 = current;
-			int idx2 = next;
-			int idx3 = current + 1;
-			int idx4 = next + 1;
-
-			mesh.faces.emplace_back(
-				std::array<int, 3>{idx1, idx2, idx4},
-				std::array<int, 3>{0, 0, 0},
-				std::array<int, 3>{idx1, idx2, idx4}
-			);
-
-			mesh.faces.emplace_back(
-				std::array<int, 3>{idx1, idx4, idx3},
-				std::array<int, 3>{0, 0, 0},
-				std::array<int, 3>{idx1, idx4, idx3}
-			);
-		}
-	}
-
-	return mesh;
-}
-
-bool Mesh::GetRayIntersection(const Ray &ray, IntersectionRecord& intersection) const
+bool Mesh::GetRayIntersection(const Ray& ray, IntersectionRecord& intersection) const
 {
 	return GetRayIntersection(ray, Transform::UnitTransform(), intersection);
 }
@@ -121,6 +69,60 @@ bool Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, 
 	return intersection.Intersected;
 }
 
+
+Mesh Mesh::SphereMesh(float radius, StringId MaterialName, int latitudeSegments, int longitudeSegments)
+{
+	Mesh mesh;
+
+	for (int i = 0; i <= latitudeSegments; i++)
+	{
+		float theta = i * static_cast<float>(std::numbers::pi) / latitudeSegments;
+		float sinTheta = std::sin(theta);
+		float cosTheta = std::cos(theta);
+
+		for (int j = 0; j <= longitudeSegments; ++j)
+		{
+			float phi = j * 2.0f * static_cast<float>(std::numbers::pi) / longitudeSegments;
+			float x = std::cos(phi) * sinTheta;
+			float y = cosTheta;
+			float z = std::sin(phi) * sinTheta;
+
+			Vec3f pos(x * radius, y * radius, z * radius);
+			mesh.Vertices.push_back(pos);
+			mesh.Normals.push_back(Vec3f(x, y, z));
+		}
+	}
+
+	for (int i = 0; i < latitudeSegments; ++i)
+	{
+		for (int j = 0; j < longitudeSegments; ++j)
+		{
+			int current = i * (longitudeSegments + 1) + j;
+			int next = current + longitudeSegments + 1;
+
+			int idx1 = current;
+			int idx2 = next;
+			int idx3 = current + 1;
+			int idx4 = next + 1;
+
+			mesh.faces.emplace_back(
+				std::array<int, 3>{idx1, idx2, idx4},
+				std::array<int, 3>{0, 0, 0},
+				std::array<int, 3>{idx1, idx2, idx4},
+				MaterialName
+			);
+
+			mesh.faces.emplace_back(
+				std::array<int, 3>{idx1, idx4, idx3},
+				std::array<int, 3>{0, 0, 0},
+				std::array<int, 3>{idx1, idx4, idx3},
+				MaterialName
+			);
+		}
+	}
+	return mesh;
+}
+
 std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, float maxDistance) const
 {
 	std::optional<IntersectionRecord> closest;
@@ -167,7 +169,7 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 			record.faceIndex = i;
 			record.Intersected = true;
 			record.IntersectionPoint = ray.Origin + ray.Direction * dist;
-
+			record.material = faces[i].materialName;
 
 			Vec3f N0 = Normals[faces[i].NormalIndices[0]];
 			Vec3f N1 = Normals[faces[i].NormalIndices[1]];

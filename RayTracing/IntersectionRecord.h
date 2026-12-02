@@ -1,6 +1,8 @@
 #pragma once
 #include <cfloat>
 #include "Vectors.h"
+#include "StringId.h"
+
 
 class Object;
 
@@ -11,5 +13,6 @@ struct IntersectionRecord
 	Vec3f Normal = { 0.f, 0.f, 0.f };
 	Vec3f IntersectionPoint = { 0, 0, 0 };
 	const Object* object = nullptr;
+	StringId material;
 	int faceIndex = 0;
 };

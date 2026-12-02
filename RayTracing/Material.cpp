@@ -1,4 +1,5 @@
 #include "Material.h"
+#include "AssetManager.h"
 #include <cmath>
 #include <algorithm>
 

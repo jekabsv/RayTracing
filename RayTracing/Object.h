@@ -1,8 +1,8 @@
 #pragma once
+#include <memory>
 #include "Mesh.h"
 #include "Colliders.h"
 #include "Color.h"
-#include <memory>
 #include "Transform.h"
 
 class Object
@@ -11,8 +11,8 @@ class Object
 	std::vector<std::unique_ptr<Collider>> colliders;
 public:
 	Transform transform = { {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f} };
-	Color color; //to be changed to material
-	Object(const Mesh &mesh, const Transform &transform, const Color &color) : mesh(mesh), transform(transform), color(color) {};
+	//Color color; //to be changed to material
+	Object(const Mesh &mesh, const Transform &transform) : mesh(mesh), transform(transform) {};
 	Object() = default;
 
 	const Mesh& GetMesh() const;
