@@ -15,7 +15,7 @@ int main()
 	World world;
 	world.camera.SetPosition({ 0, 0, 0 });
 	world.camera.SetDirection({ 0, 0, -1.f });
-	if (!world.camera.SetFOV(std::numbers::pi / 2))
+	if (!world.camera.SetFOV(std::numbers::pi_v<float> / 2))
 		std::cout << "Couldnt set FOV!!!!!\n";
 	
 	if (!world.window.SetDimensions({ 256 * 4, 256 * 4}))

@@ -42,7 +42,7 @@ bool Window::NewLine()
 	return true;
 }
 
-bool Window::SetDimensions(const Vec2f &Dimensions)
+bool Window::SetDimensions(const Vec2i &Dimensions)
 {
 	if (out.is_open()) {
 		return false;
@@ -51,7 +51,7 @@ bool Window::SetDimensions(const Vec2f &Dimensions)
 	return true;
 }
 
-Vec2f Window::GetDimensions() const
+Vec2i Window::GetDimensions() const
 {
 	return Dimensions;
 }
