@@ -30,6 +30,40 @@ std::optional<IntersectionRecord> RayTracer::CastRay(const Vec3f& Origin, const 
 	return CastRay(Ray(Origin, Direction), scene, maxDistance);
 }
 
+generator<IntersectionRecord> RayTracer::IntersectRay(const Ray& ray, const Scene& scene, float maxDistance) const
+{
+	for (const auto& x : scene.GetObjects())
+	{
+		if (!x.DoesRayIntersectCrude(ray))
+			continue;
+		if (auto hit = x.GetRayIntersection(ray, maxDistance))
+		{
+			co_yield hit.value();
+		}
+	}
+}
+generator<IntersectionRecord> RayTracer::IntersectRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance) const
+{
+	for (const auto &x : IntersectRay(Ray(Origin, Direction), scene, maxDistance))
+	{
+		co_yield x;
+	}
+}
+
+std::vector<IntersectionRecord> RayTracer::GetAllRayIntersections(const Ray& ray, const Scene& scene, float maxDistance) const
+{
+	std::vector<IntersectionRecord> intersections;
+	for (auto hit : IntersectRay(ray, scene, maxDistance))
+	{
+		intersections.push_back(hit);
+	}
+	return intersections;
+}
+std::vector<IntersectionRecord> RayTracer::GetAllRayIntersections(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance) const
+{
+	return GetAllRayIntersections(Ray(Origin, Direction), scene, maxDistance);
+}
+
 bool RayTracer::CastSimpleShadowRay(const Ray& ray, const Scene& scene, float maxDistance) const
 {
 	for (const auto& x : scene.GetObjects())
@@ -53,18 +87,30 @@ bool RayTracer::IsLightSourceVisible(const Vec3f& Origin, const LightSource& lig
 	return !CastSimpleShadowRay(Origin, lightDir, scene, maxDistance);
 }
 
-//Vec3f RayTracer::GetShadowTransmission(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, float maxDistance) const
-//{
-//	Color transmission(1.f);
-//	const Vec3f lightDir = (lightSource.Position - Origin).Normalize();
-//
-//	Ray shadowRay(Origin, lightDir);
-//
-//	float RemainingDist = maxDistance;
-//
-//
-//	return Vec3f();
-//}
+Color RayTracer::GetShadowTransmission(Ray ray, const Scene& scene, const AssetManager& assets, float maxDistance) const
+{
+	Color finalTransmission(1.f);
+	for (const auto &hit : IntersectRay(ray, scene, maxDistance))
+	{
+		const Material* material = assets.GetMaterial(hit.material);
+		if (!material)
+			continue;
+
+		if (material->transmission == 0.0f)
+			return Color(0.f);
+
+		finalTransmission = finalTransmission * material->transmission * material->glassTint;
+
+		if(finalTransmission.MaxComponent() <= 0.01)
+			return Color(0.f);
+	}
+	return finalTransmission;
+}
+Color RayTracer::GetShadowTransmission(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, const AssetManager& assets, float maxDistance) const
+{
+	const Vec3f lightDir = (lightSource.Position - Origin).Normalize();
+	return GetShadowTransmission(Ray(Origin, lightDir), scene, assets, maxDistance);
+}
 
 Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager& assets, int depth, float maxDistance) const
 {

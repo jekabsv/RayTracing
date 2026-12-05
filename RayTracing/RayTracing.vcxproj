@@ -148,6 +148,7 @@
     <ClInclude Include="Colliders.h" />
     <ClInclude Include="Color.h" />
     <ClInclude Include="Constants.h" />
+    <ClInclude Include="Generator.h" />
     <ClInclude Include="IntersectionRecord.h" />
     <ClInclude Include="LightSource.h" />
     <ClInclude Include="Material.h" />

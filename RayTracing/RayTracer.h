@@ -1,6 +1,8 @@
 #pragma once
 #include <cfloat>
 #include <optional>
+#include <vector>
+#include "Generator.h"
 
 class Ray;
 class Scene;
@@ -19,13 +21,20 @@ public:
 	std::optional<IntersectionRecord> CastRay(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
 	std::optional<IntersectionRecord> CastRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
 
+	generator<IntersectionRecord> IntersectRay(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
+	generator<IntersectionRecord> IntersectRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
+
+	std::vector<IntersectionRecord> GetAllRayIntersections(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
+	std::vector<IntersectionRecord> GetAllRayIntersections(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
+
 	//returns true if there is an intersection
 	bool CastSimpleShadowRay(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
 	bool CastSimpleShadowRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
 	//returns true if light source is visible
 	bool IsLightSourceVisible(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, float maxDistance = FLT_MAX) const;
 
-	Vec3f GetShadowTransmission(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, float maxDistance = FLT_MAX) const;
+	Color GetShadowTransmission(Ray ray, const Scene& scene,const AssetManager& assets, float maxDistance = FLT_MAX) const;
+	Color GetShadowTransmission(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, const AssetManager& assets, float maxDistance = FLT_MAX) const;
 
 	Color TraceRay(const Ray& ray, const Scene& scene, const AssetManager& assets, int depth, float maxDistance = FLT_MAX) const;
 
@@ -36,5 +45,7 @@ public:
 
 	//nullopt if total inner reflection happens
 	std::optional<Vec3f> RefractDirection(const Vec3f& direction, const Vec3f& normal, float refractionRatio) const;
+
+
 };
 

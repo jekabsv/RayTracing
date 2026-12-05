@@ -37,6 +37,9 @@
     <Filter Include="Source Files\Scene">
       <UniqueIdentifier>{e47c00aa-bd4f-4277-a83e-5d5dd838e844}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\c++23">
+      <UniqueIdentifier>{0e152ff2-60be-46e1-b239-f26b8d2296d9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -130,6 +133,9 @@
     </ClInclude>
     <ClInclude Include="Material.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Generator.h">
+      <Filter>Header Files\c++23</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
