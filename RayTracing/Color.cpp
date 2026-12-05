@@ -46,7 +46,7 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 		Vec3f lightDir = light.Position - intersection.IntersectionPoint;
 		lightDir.Normalize();
 
-		const float NdotL = intersection.Normal.DotProduct(lightDir);
+		const float NdotL = intersection.smoothNormal.DotProduct(lightDir);
 		if (NdotL <= 0.f)
 			continue;
 
@@ -55,7 +55,7 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 		Vec3f halfDir = lightDir + viewDir;
 		halfDir.Normalize();
 
-		const float NdotH = std::max(intersection.Normal.DotProduct(halfDir), 0.f);
+		const float NdotH = std::max(intersection.smoothNormal.DotProduct(halfDir), 0.f);
 		const float VdotH = std::max(viewDir.DotProduct(halfDir), 0.f);
 
 		Color fresnel = material->specular +
@@ -89,7 +89,7 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 		Vec3f lightDir = light->Position - intersection.IntersectionPoint;
 		lightDir.Normalize();
 
-		const float NdotL = intersection.Normal.DotProduct(lightDir);
+		const float NdotL = intersection.smoothNormal.DotProduct(lightDir);
 		if (NdotL <= 0.f)
 			continue;
 
@@ -98,7 +98,7 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 		Vec3f halfDir = lightDir + viewDir;
 		halfDir.Normalize();
 
-		const float NdotH = std::max(intersection.Normal.DotProduct(halfDir), 0.f);
+		const float NdotH = std::max(intersection.smoothNormal.DotProduct(halfDir), 0.f);
 		const float VdotH = std::max(viewDir.DotProduct(halfDir), 0.f);
 
 		Color fresnel = material->specular +
@@ -132,7 +132,7 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 		Vec3f lightDir = light->Position - intersection.IntersectionPoint;
 		lightDir.Normalize();
 
-		const float NdotL = intersection.Normal.DotProduct(lightDir);
+		const float NdotL = intersection.smoothNormal.DotProduct(lightDir);
 		if (NdotL <= 0.f)
 			continue;
 
@@ -141,7 +141,7 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 		Vec3f halfDir = lightDir + viewDir;
 		halfDir.Normalize();
 
-		const float NdotH = std::max(intersection.Normal.DotProduct(halfDir), 0.f);
+		const float NdotH = std::max(intersection.smoothNormal.DotProduct(halfDir), 0.f);
 		const float VdotH = std::max(viewDir.DotProduct(halfDir), 0.f);
 
 		Color fresnel = material->specular +
@@ -153,6 +153,30 @@ Color Color::computeLocalLighting(const IntersectionRecord& intersection, const 
 	}
 
 	return FinalColor;
+}
+
+float Color::GetSchlik(float f0, float cosAngle)
+{
+	return f0 + (1.0f - f0) * std::pow(1.0f - cosAngle, 5.0f);
+}
+Color Color::GetSchlik(const Color& f0, float cosAngle)
+{
+	return f0 + (Color(1.0f) - f0) * std::pow(1.0f - cosAngle, 5.0f);
+}
+
+Color Color::Highlight(const Color& lightColor, const Color& f0, float vDotH, float nDotH, float nDotL, float shininess)
+{
+	Color f = GetSchlik(f0, vDotH);
+	return lightColor * f * std::pow(std::max(0.0f, nDotH), shininess) * std::max(0.0f, nDotL);
+}
+Color Color::Diffuse(const Color& lightColor, const Color& kd, float nDotL)
+{
+	return lightColor * kd * std::max(0.0f, nDotL);
+}
+
+float Color::MaxComponent() const
+{
+	return std::max(r, std::max(g, b));
 }
 
 Color Color::GetClamped()

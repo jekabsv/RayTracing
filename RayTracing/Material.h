@@ -12,18 +12,21 @@ public:
 	Color specular = { 0.f, 0.f, 0.f }; //Ks 0,0,0 - matte 1,1,1 - mirror
 
 	float roughness = 0.f; // sqrt(2 / (Ns + 2))
+	float shininess = 1.f; //Ns
 	float transmission = 0.f; //Tr = (1 - d) 0.0 - opaque, 1.f - fully transmissive
 	float indexOfRefraction = 1.5f; //Ni 
+	Color glassTint = { 1.f, 1.f, 1.f }; //Tf
 	
-	Color emission = { 0.f, 0.f, 0.f };
+	Color emission = { 0.f, 0.f, 0.f }; //Ke
 
-	constexpr Material(Color albedo, Color specular, float roughness, float transmission, float indexOfRefraction, Color emission = { 0.f, 0.f, 0.f }) :
-		albedo(albedo), specular(specular), roughness(roughness), transmission(transmission), indexOfRefraction(indexOfRefraction), emission(emission) {};
+	constexpr Material(Color albedo, Color specular, float roughness, float transmission, float indexOfRefraction, Color glassTint, Color emission = { 0.f, 0.f, 0.f }) :
+		albedo(albedo), specular(specular), roughness(roughness), transmission(transmission), indexOfRefraction(indexOfRefraction), glassTint(glassTint), emission(emission) {};
 	constexpr Material(Color albedo) : albedo(albedo) {};
 	
 	constexpr Material() = default;
 
-	float SetRoughness(float Ns);
+	float SetRoughness(float Roughness);
+	float SetNs(float Ns);
 	float SetTransmission(float d);
 
 

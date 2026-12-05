@@ -34,6 +34,15 @@ public:
 		const std::vector<const LightSource*>& visibleSources, const Vec3f& viewDir);
 	static Color computeLocalLighting(const IntersectionRecord& intersection, const Scene& scene, const Material* faceMaterial,
 		const std::vector<const LightSource*>& visibleSources, const Vec3f& viewDir);
+
+
+	static float GetSchlik(float f0, float cosAngle);
+	static Color GetSchlik(const Color& f0, float cosAngle);
+	static Color Highlight(const Color& lightColor, const Color& f0, float vDotH, float nDotH, float nDotL, float shininess);
+	static Color Diffuse(const Color& lightColor, const Color& kd, float nDotL);
+
+	float MaxComponent() const;
+
 };
 
 inline constexpr Color Color::operator*(const Color& other) const

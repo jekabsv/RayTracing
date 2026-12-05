@@ -7,6 +7,8 @@
 #include "AssetManager.h"
 #include "Material.h"
 
+#include <algorithm>
+
 std::optional<IntersectionRecord> RayTracer::CastRay(const Ray& ray, const Scene& scene, float maxDistance) const
 {
 	std::optional<IntersectionRecord> closest;
@@ -77,11 +79,24 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 	if (!material)
 		return scene.AmbientColor;
 
-	Vec3f normal = hit->Normal;
+	
+
+	Vec3f dir = ray.Direction;
+	Vec3f normal = hit->smoothNormal;
+
+	if (dir.DotProduct(normal) >= 0.f)
+		normal = hit->faceNormal;
+
 	const bool entering = hit->entering;
-	//const bool entering = ray.Direction.DotProduct(n) < 0.f;
 	if (!entering)
 		normal = -normal;
+
+
+	float cosI = std::clamp(-dir.DotProduct(normal), 0.0f, 1.0f);
+	const Vec3f view = -dir;
+
+	Color finalColor(0.0f);
+
 
 	std::vector<const LightSource*> visibleSources;
 	for (const auto& x : scene.GetLightSources())
@@ -94,13 +109,96 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 			visibleSources.push_back(&x);
 	}
 	
-	IntersectionRecord shaded = *hit;
-	shaded.Normal = normal;
-	Color FinalColor = Color::computeLocalLighting(shaded, scene, material, visibleSources, -ray.Direction);
 
-	const float reflectivity = 0.3f;
+	if (entering && material->transmission < 1.f) //Reflection
+	{
+		Color local = scene.AmbientColor * material->albedo + material->emission;
+		for (const auto *x : visibleSources)
+		{
+			Vec3f lightDir = (x->Position - hit->IntersectionPoint).Normalize();
+			Vec3f halfDir = (view + lightDir).Normalize();
 
-	if (reflectivity > 0.f)
+			float nDotL = normal.DotProduct(lightDir);
+			float nDotH = normal.DotProduct(halfDir);
+			float vDotH = view.DotProduct(halfDir);
+
+			local += Color::Diffuse(x->color, material->albedo, nDotL) + Color::Highlight(x->color, material->specular, vDotH, nDotH, nDotL, material->shininess);
+		}
+		Color fo = Color::GetSchlik(material->specular, cosI);
+		Color reflection(0.f);
+
+		if (material->specular.MaxComponent() > 0.f)
+		{
+			Vec3f reflectedDir = ReflectDirection(dir, normal);
+			Ray reflectedRay(hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS, reflectedDir);
+			reflection = TraceRay(reflectedRay, scene, assets, depth - 1, maxDistance);
+		}
+		finalColor += (local + fo * reflection) * (1.0f - material->transmission);
+	}
+
+
+
+	if (material->transmission > 0.f)
+	{
+		float n1 = entering ? 1.0f : material->indexOfRefraction;
+		float n2 = entering ? material->indexOfRefraction : 1.0f;
+		float eta = n1 / n2;
+
+		float sqrtF0 = (n1 - n2) / (n1 + n2);
+		float f0g = sqrtF0 * sqrtF0;
+
+		float sin2T = eta * eta * (1.0f - cosI * cosI);
+		float f = 1.0f;
+
+		if (sin2T <= 1.0f)
+		{
+			float cosT = std::sqrt(1.0f - sin2T);
+			float c = (n1 <= n2) ? cosI : cosT;
+			f = f0g + (1.0f - f0g) * std::pow(1.0f - c, 5.0f);
+		}
+
+		Vec3f reflectedDir = ReflectDirection(dir, normal);
+		Ray reflectedRay(hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS, reflectedDir);
+		Color reflected = TraceRay(reflectedRay, scene, assets, depth - 1, maxDistance);
+
+		Color refracted(0.0f);
+		if (f < 1.0f)
+		{
+			auto refractedDirOpt = RefractDirection(dir, -normal, eta);
+			if (refractedDirOpt.has_value())
+			{
+				Ray refractedRay(hit->IntersectionPoint - normal * RAY_ORIGIN_OFFSET_BIAS, refractedDirOpt.value());
+				refracted = TraceRay(refractedRay, scene, assets, depth - 1, maxDistance);
+				if (entering)
+				{
+					refracted = refracted * material->glassTint;
+				}
+			}
+		}
+
+		finalColor += (reflected * f + refracted * (1.0f - f)) * material->transmission;
+
+		if (entering)
+		{
+			Color glassHighlight(0.0f);
+			float shininess = material->shininess;
+			for (const auto* light : visibleSources)
+			{
+				Vec3f lightDir = (light->Position - hit->IntersectionPoint).Normalize();
+				Vec3f halfDir = (view + lightDir).Normalize();
+
+				float nDotL = normal.DotProduct(lightDir);
+				float nDotH = normal.DotProduct(halfDir);
+				float vDotH = view.DotProduct(halfDir);
+
+				glassHighlight += Color::Highlight(light->color, Color(f0g), vDotH, nDotH, nDotL, shininess);
+			}
+			finalColor += glassHighlight * material->transmission;
+		}
+
+	}
+
+	/*if (reflectivity > 0.f)
 	{
 		Vec3f reflectedDir = ReflectDirection(ray.Direction, normal);
 		Ray reflectedRay(hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS, reflectedDir);
@@ -126,9 +224,9 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 			Ray reflectedRay(hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS, reflectedDir);
 			FinalColor += TraceRay(reflectedRay, scene, assets, depth - 1, maxDistance);
 		}
-	}
+	}*/
 
-	return FinalColor;
+	return finalColor;
 }
 
 

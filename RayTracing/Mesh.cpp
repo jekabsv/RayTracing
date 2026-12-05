@@ -109,8 +109,9 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 			record.IntersectionPoint = ray.Origin + ray.Direction * dist;
 			record.material = faces[i].materialName;
 
-			//Vec3f faceNormal = E1.CrossProduct(E2).Normalize();
-			//record.entering = (ray.Direction.DotProduct(faceNormal) < 0.f);
+			Vec3f faceNormal = E1.CrossProduct(E2).Normalize();
+			record.faceNormal = faceNormal;
+			record.entering = (ray.Direction.DotProduct(faceNormal) < 0.f);
 			/*if (!record.entering)
 				std::cout << "exiting!!\n";*/
 
@@ -121,8 +122,8 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 
 			float w = 1.f - u - v;
 
-			record.Normal = (N0 * w + N1 * u + N2 * v).Normalize();
-			record.entering = ray.Direction.DotProduct(record.Normal) < 0.f;
+			record.smoothNormal = (N0 * w + N1 * u + N2 * v).Normalize();
+			//record.entering = ray.Direction.DotProduct(record.Normal) < 0.f;
 
 			maxDistance = dist;
 			closest = record;
