@@ -6,6 +6,62 @@
 #include <numbers>
 #include "StringId.h"
 
+void AddFace(Mesh& mesh, int v0, int v1, int v2, int v3, int normalIdx, StringId MaterialName)
+{
+	mesh.faces.emplace_back(
+		std::array<int, 3>{v0, v1, v2},
+		std::array<int, 3>{0, 0, 0},
+		std::array<int, 3>{normalIdx, normalIdx, normalIdx},
+		MaterialName
+	);
+	mesh.faces.emplace_back(
+		std::array<int, 3>{v0, v2, v3},
+		std::array<int, 3>{0, 0, 0},
+		std::array<int, 3>{normalIdx, normalIdx, normalIdx},
+		MaterialName
+	);
+}
+
+Mesh Mesh::RectangleMesh(float halfWidth, float halfHeight, float halfDepth, StringId MaterialName)
+{
+	Mesh mesh;
+
+	mesh.Vertices = {
+		Vec3f(-halfWidth, -halfHeight, -halfDepth),
+		Vec3f(halfWidth, -halfHeight, -halfDepth),
+		Vec3f(halfWidth, -halfHeight,  halfDepth),
+		Vec3f(-halfWidth, -halfHeight,  halfDepth),
+		Vec3f(-halfWidth,  halfHeight, -halfDepth),
+		Vec3f(halfWidth,  halfHeight, -halfDepth),
+		Vec3f(halfWidth,  halfHeight,  halfDepth),
+		Vec3f(-halfWidth,  halfHeight,  halfDepth)
+	};
+
+	mesh.UVs.push_back(Vec2f(0.0f, 0.0f));
+
+	mesh.Normals = {
+		Vec3f(0.0f,  0.0f,  1.0f),
+		Vec3f(0.0f,  0.0f, -1.0f),
+		Vec3f(-1.0f,  0.0f,  0.0f),
+		Vec3f(1.0f,  0.0f,  0.0f),
+		Vec3f(0.0f,  1.0f,  0.0f),
+		Vec3f(0.0f, -1.0f,  0.0f)
+	};
+
+	AddFace(mesh, 3, 2, 6, 7, 0, MaterialName);
+	AddFace(mesh, 1, 0, 4, 5, 1, MaterialName);
+	AddFace(mesh, 0, 3, 7, 4, 2, MaterialName);
+	AddFace(mesh, 2, 1, 5, 6, 3, MaterialName);
+	AddFace(mesh, 7, 6, 5, 4, 4, MaterialName);
+	AddFace(mesh, 0, 1, 2, 3, 5, MaterialName);
+
+	return mesh;
+}
+Mesh Mesh::CubeMesh(float size, StringId MaterialName)
+{
+	float h = size * 0.5f;
+	return RectangleMesh(h, h, h, MaterialName);
+}
 Mesh Mesh::SphereMesh(float radius, StringId MaterialName, int latitudeSegments, int longitudeSegments)
 {
 	Mesh mesh;
@@ -58,8 +114,6 @@ Mesh Mesh::SphereMesh(float radius, StringId MaterialName, int latitudeSegments,
 	}
 	return mesh;
 }
-
-#include <iostream>
 
 std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, float maxDistance) const
 {

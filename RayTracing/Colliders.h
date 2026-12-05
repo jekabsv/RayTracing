@@ -29,7 +29,8 @@ public:
 	};
 	CollisionBox() = default;
 
-	bool IsPointInside(const Vec3f &point) const override;
+	bool IsPointInside(const Vec3f& point, const Transform& ParentTransform) const override;
+	bool DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const override;
 };
 class CollisionSphere : public Collider
 {
