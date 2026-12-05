@@ -25,6 +25,8 @@ public:
 	//returns true if light source is visible
 	bool IsLightSourceVisible(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, float maxDistance = FLT_MAX) const;
 
+	Vec3f GetShadowTransmission(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, float maxDistance = FLT_MAX) const;
+
 	Color TraceRay(const Ray& ray, const Scene& scene, const AssetManager& assets, int depth, float maxDistance = FLT_MAX) const;
 
 	Vec3f GetRayDirectionForPixel(int x, int y,const Window& window,const Camera& camera) const;

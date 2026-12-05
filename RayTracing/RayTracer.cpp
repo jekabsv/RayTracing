@@ -51,6 +51,19 @@ bool RayTracer::IsLightSourceVisible(const Vec3f& Origin, const LightSource& lig
 	return !CastSimpleShadowRay(Origin, lightDir, scene, maxDistance);
 }
 
+//Vec3f RayTracer::GetShadowTransmission(const Vec3f& Origin, const LightSource& lightSource, const Scene& scene, float maxDistance) const
+//{
+//	Color transmission(1.f);
+//	const Vec3f lightDir = (lightSource.Position - Origin).Normalize();
+//
+//	Ray shadowRay(Origin, lightDir);
+//
+//	float RemainingDist = maxDistance;
+//
+//
+//	return Vec3f();
+//}
+
 Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager& assets, int depth, float maxDistance) const
 {
 	if (depth <= 0)
@@ -76,13 +89,14 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 		Vec3f directionToLight = x.Position - hit->IntersectionPoint;
 		float distToLight = directionToLight.Magnitude();
 
-		Vec3f shadowOrigin = hit->IntersectionPoint + hit->Normal * RAY_ORIGIN_OFFSET_BIAS;
+		const Vec3f shadowOrigin = hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS;
 		if (IsLightSourceVisible(shadowOrigin, x, scene, distToLight))
 			visibleSources.push_back(&x);
 	}
 	
-
-	Color FinalColor = Color::computeLocalLighting(hit.value(), scene, material, visibleSources, -ray.Direction);
+	IntersectionRecord shaded = *hit;
+	shaded.Normal = normal;
+	Color FinalColor = Color::computeLocalLighting(shaded, scene, material, visibleSources, -ray.Direction);
 
 	const float reflectivity = 0.3f;
 
@@ -102,7 +116,8 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 		if (refractedDir)
 		{
 			Ray refractedRay(hit->IntersectionPoint - normal * RAY_ORIGIN_OFFSET_BIAS, refractedDir.value());
-			const Color refractionWeight = material->albedo * material->transmission;
+			//const Color refractionWeight = material->albedo * material->transmission;
+			const Color refractionWeight = material->transmission;
 			FinalColor += refractionWeight * TraceRay(refractedRay, scene, assets, depth - 1, maxDistance);
 		}
 		else
