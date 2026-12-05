@@ -144,7 +144,7 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 	Color finalColor(0.0f);
 
 
-	std::vector<const LightSource*> visibleSources;
+	/*std::vector<const LightSource*> visibleSources;
 	for (const auto& x : scene.GetLightSources())
 	{
 		Vec3f directionToLight = x.Position - hit->IntersectionPoint;
@@ -153,22 +153,48 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 		const Vec3f shadowOrigin = hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS;
 		if (IsLightSourceVisible(shadowOrigin, x, scene, distToLight))
 			visibleSources.push_back(&x);
+	}*/
+
+	struct LightSample
+	{
+		const LightSource* source;
+		Color transmission;
+	};
+	std::vector<LightSample> visibleSources;
+	for (const auto& x : scene.GetLightSources())
+	{
+		Vec3f directionToLight = x.Position - hit->IntersectionPoint;
+		float distToLight = directionToLight.Magnitude();
+		Vec3f lightDir = directionToLight / distToLight;
+
+		const Vec3f shadowOrigin = hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS;
+		Ray shadowRay(shadowOrigin, lightDir);
+
+		Color transmission = GetShadowTransmission(shadowRay, scene, assets, distToLight);
+
+		if (transmission.MaxComponent() > 0.01f)
+		{
+			visibleSources.push_back({ &x, transmission });
+		}
 	}
 	
 
 	if (entering && material->transmission < 1.f) //Reflection
 	{
 		Color local = scene.AmbientColor * material->albedo + material->emission;
-		for (const auto *x : visibleSources)
+		for (const auto &x : visibleSources)
 		{
-			Vec3f lightDir = (x->Position - hit->IntersectionPoint).Normalize();
+			Vec3f lightDir = (x.source->Position - hit->IntersectionPoint).Normalize();
 			Vec3f halfDir = (view + lightDir).Normalize();
 
 			float nDotL = normal.DotProduct(lightDir);
 			float nDotH = normal.DotProduct(halfDir);
 			float vDotH = view.DotProduct(halfDir);
 
-			local += Color::Diffuse(x->color, material->albedo, nDotL) + Color::Highlight(x->color, material->specular, vDotH, nDotH, nDotL, material->shininess);
+			local += Color::Diffuse(x.source->color, material->albedo, nDotL) + 
+				Color::Highlight(x.source->color, material->specular, vDotH, nDotH, nDotL, material->shininess);
+
+			local = local * x.transmission;
 		}
 		Color fo = Color::GetSchlik(material->specular, cosI);
 		Color reflection(0.f);
@@ -228,16 +254,17 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 		{
 			Color glassHighlight(0.0f);
 			float shininess = material->shininess;
-			for (const auto* light : visibleSources)
+			for (const auto &light : visibleSources)
 			{
-				Vec3f lightDir = (light->Position - hit->IntersectionPoint).Normalize();
+				Vec3f lightDir = (light.source->Position - hit->IntersectionPoint).Normalize();
 				Vec3f halfDir = (view + lightDir).Normalize();
 
 				float nDotL = normal.DotProduct(lightDir);
 				float nDotH = normal.DotProduct(halfDir);
 				float vDotH = view.DotProduct(halfDir);
 
-				glassHighlight += Color::Highlight(light->color, Color(f0g), vDotH, nDotH, nDotL, shininess);
+				glassHighlight += Color::Highlight(light.source->color, Color(f0g), vDotH, nDotH, nDotL, shininess);
+				glassHighlight = glassHighlight * light.transmission;
 			}
 			finalColor += glassHighlight * material->transmission;
 		}
