@@ -30,7 +30,7 @@ std::optional<IntersectionRecord> RayTracer::CastRay(const Vec3f& Origin, const 
 	return CastRay(Ray(Origin, Direction), scene, maxDistance);
 }
 
-generator<IntersectionRecord> RayTracer::IntersectRay(const Ray& ray, const Scene& scene, float maxDistance) const
+generator<IntersectionRecord> RayTracer::IntersectRay(Ray ray, const Scene& scene, float maxDistance) const
 {
 	for (const auto& x : scene.GetObjects())
 	{
@@ -42,7 +42,8 @@ generator<IntersectionRecord> RayTracer::IntersectRay(const Ray& ray, const Scen
 		}
 	}
 }
-generator<IntersectionRecord> RayTracer::IntersectRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance) const
+
+generator<IntersectionRecord> RayTracer::IntersectRay(Vec3f Origin, Vec3f Direction, const Scene& scene, float maxDistance) const
 {
 	for (const auto &x : IntersectRay(Ray(Origin, Direction), scene, maxDistance))
 	{
@@ -128,14 +129,13 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 	
 
 	Vec3f dir = ray.Direction;
-	Vec3f normal = hit->smoothNormal;
-
-	if (dir.DotProduct(normal) >= 0.f)
-		normal = hit->faceNormal;
-
 	const bool entering = hit->entering;
-	if (!entering)
-		normal = -normal;
+
+
+	Vec3f normal = entering ? hit->smoothNormal : -hit->smoothNormal;
+	if (dir.DotProduct(normal) >= 0.f)
+		normal = entering ? hit->faceNormal : -hit->faceNormal;
+
 
 
 	float cosI = std::clamp(-dir.DotProduct(normal), 0.0f, 1.0f);
@@ -191,10 +191,9 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 			float nDotH = normal.DotProduct(halfDir);
 			float vDotH = view.DotProduct(halfDir);
 
-			local += Color::Diffuse(x.source->color, material->albedo, nDotL) + 
-				Color::Highlight(x.source->color, material->specular, vDotH, nDotH, nDotL, material->shininess);
-
-			local = local * x.transmission;
+			local += (Color::Diffuse(x.source->color, material->albedo, nDotL) +
+				Color::Highlight(x.source->color, material->specular, vDotH, nDotH, nDotL, material->shininess))
+				* x.transmission;
 		}
 		Color fo = Color::GetSchlik(material->specular, cosI);
 		Color reflection(0.f);
@@ -236,7 +235,7 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 		Color refracted(0.0f);
 		if (f < 1.0f)
 		{
-			auto refractedDirOpt = RefractDirection(dir, -normal, eta);
+			auto refractedDirOpt = RefractDirection(dir, normal, eta);
 			if (refractedDirOpt.has_value())
 			{
 				Ray refractedRay(hit->IntersectionPoint - normal * RAY_ORIGIN_OFFSET_BIAS, refractedDirOpt.value());
@@ -263,8 +262,8 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 				float nDotH = normal.DotProduct(halfDir);
 				float vDotH = view.DotProduct(halfDir);
 
-				glassHighlight += Color::Highlight(light.source->color, Color(f0g), vDotH, nDotH, nDotL, shininess);
-				glassHighlight = glassHighlight * light.transmission;
+				glassHighlight += Color::Highlight(light.source->color, Color(f0g), vDotH, nDotH, nDotL, shininess)
+					* light.transmission;
 			}
 			finalColor += glassHighlight * material->transmission;
 		}

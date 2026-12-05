@@ -5,11 +5,8 @@
 
 float Material::SetRoughness(float Roughness)
 {
-    this->roughness = roughness;
-    if(roughness > 0.001f)
-        this->shininess = (2.0f / (roughness * roughness)) - 2.0f;
-    else
-        shininess = 1e6f;
+    roughness = std::clamp(Roughness, 0.f, 1.f);
+    shininess = (roughness > 0.001f) ? (2.0f / (roughness * roughness)) - 2.0f : 1e6f;
     return roughness;
 }
 

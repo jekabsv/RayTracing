@@ -21,8 +21,8 @@ public:
 	std::optional<IntersectionRecord> CastRay(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
 	std::optional<IntersectionRecord> CastRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
 
-	generator<IntersectionRecord> IntersectRay(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
-	generator<IntersectionRecord> IntersectRay(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
+	generator<IntersectionRecord> IntersectRay(Ray ray, const Scene& scene, float maxDistance = FLT_MAX) const;
+	generator<IntersectionRecord> IntersectRay(Vec3f Origin, Vec3f Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
 
 	std::vector<IntersectionRecord> GetAllRayIntersections(const Ray& ray, const Scene& scene, float maxDistance = FLT_MAX) const;
 	std::vector<IntersectionRecord> GetAllRayIntersections(const Vec3f& Origin, const Vec3f& Direction, const Scene& scene, float maxDistance = FLT_MAX) const;
