@@ -9,6 +9,21 @@
 
 #include <algorithm>
 
+
+static Color Background(const Vec3f& d, const Vec3f& o)
+{
+	if (d.y < -1e-4f) {
+		float t = (-3.f - o.y) / d.y;
+		float x = o.x + d.x * t, z = o.z + d.z * t;
+		bool odd = ((int)std::floor(x) + (int)std::floor(z)) & 1;
+		return odd ? Color(0.9f) : Color(0.15f, 0.15f, 0.2f);
+	}
+	float k = std::clamp(d.y, 0.f, 1.f);
+	return Color(0.75f, 0.85f, 1.f) * (1.f - k) + Color(0.25f, 0.45f, 0.85f) * k;
+}
+
+
+
 std::optional<IntersectionRecord> RayTracer::CastRay(const Ray& ray, const Scene& scene, float maxDistance) const
 {
 	std::optional<IntersectionRecord> closest;
@@ -120,7 +135,7 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 
 	auto hit = CastRay(ray, scene);
 	if (!hit)
-		return scene.AmbientColor;
+		return Background(ray.Direction, ray.Origin);
 
 	const Material* material = assets.GetMaterial(hit->material);
 	if (!material)

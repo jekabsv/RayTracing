@@ -18,11 +18,11 @@ int main()
 
 	Material red;
 	red.albedo = Color(1.f, 0.f, 0.f);
-	red.specular = Color(0.f);
-	red.SetRoughness(0.5f);
-	red.transmission = 0.75f;
+	red.specular = Color(0.04f);
+	red.SetRoughness(0.1f);
+	red.transmission = 0.99f;
 	red.indexOfRefraction = 1.5f;
-	//red.glassTint = Color(1.f, 0.55f, 0.55f);
+	red.glassTint = Color(0.75f, 0.55f, 0.2f);
 	world.assets.AddMaterial(red, "RED");
 
 	Material green;
