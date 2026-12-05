@@ -42,16 +42,16 @@ Mesh Mesh::SphereMesh(float radius, StringId MaterialName, int latitudeSegments,
 			int idx4 = next + 1;
 
 			mesh.faces.emplace_back(
-				std::array<int, 3>{idx1, idx2, idx4},
+				std::array<int, 3>{idx1, idx4, idx2},
 				std::array<int, 3>{0, 0, 0},
-				std::array<int, 3>{idx1, idx2, idx4},
+				std::array<int, 3>{idx1, idx4, idx2},
 				MaterialName
 			);
 
 			mesh.faces.emplace_back(
-				std::array<int, 3>{idx1, idx4, idx3},
+				std::array<int, 3>{idx1, idx3, idx4},
 				std::array<int, 3>{0, 0, 0},
-				std::array<int, 3>{idx1, idx4, idx3},
+				std::array<int, 3>{idx1, idx3, idx4},
 				MaterialName
 			);
 		}
@@ -109,8 +109,8 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 			record.IntersectionPoint = ray.Origin + ray.Direction * dist;
 			record.material = faces[i].materialName;
 
-			Vec3f faceNormal = E1.CrossProduct(E2).Normalize();
-			record.entering = (ray.Direction.DotProduct(faceNormal) < 0.f);
+			//Vec3f faceNormal = E1.CrossProduct(E2).Normalize();
+			//record.entering = (ray.Direction.DotProduct(faceNormal) < 0.f);
 			/*if (!record.entering)
 				std::cout << "exiting!!\n";*/
 
@@ -122,6 +122,7 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 			float w = 1.f - u - v;
 
 			record.Normal = (N0 * w + N1 * u + N2 * v).Normalize();
+			record.entering = ray.Direction.DotProduct(record.Normal) < 0.f;
 
 			maxDistance = dist;
 			closest = record;

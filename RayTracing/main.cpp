@@ -5,6 +5,7 @@
 #include "IntersectionRecord.h"
 #include "Material.h"
 
+
 /*
 TODO
 1. Recursive TraceRay method
@@ -25,7 +26,7 @@ int main()
 
 	Material green;
 	green.albedo = Color(0.f, 1.f, 0.f);
-	green.specular = Color(0.75f);
+	green.specular = Color(0.2f);
 	green.roughness = 0.2f;
 	green.transmission = 0.0f;
 	green.indexOfRefraction = 1.5f;
@@ -64,7 +65,7 @@ int main()
 		{
 			Ray ray = world.rayTracer.GetRayForPixel(i, j, world.window, world.camera);
 
-			auto color = world.rayTracer.TraceRay(ray, world.scene, world.assets, 8);
+			auto color = world.rayTracer.TraceRay(ray, world.scene, world.assets, 4);
 			color.Clamp();
 			world.window.OutputColor(color);
 

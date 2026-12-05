@@ -15,6 +15,11 @@ bool CollisionSphere::DoesRayIntersect(const Ray& ray, const Transform& ParentTr
 	const float ScaledRadius = Radius * std::max(ParentTransform.Scale.x, std::max(ParentTransform.Scale.y, ParentTransform.Scale.z));
 
 	const Vec3f dif = globalPos - ray.Origin;
+
+	if (dif.MagnitudeSq() < ScaledRadius * ScaledRadius)
+		return true;
+
+
 	const float dot = dif.DotProduct(ray.Direction);
 	if (dot < 0)
 		return false; // ray is directional so what is behind is not taken into account
