@@ -4,7 +4,12 @@
 struct IntersectionRecord;
 class Scene;
 class AssetManager;
-class Vec3f;
+
+template<typename T>
+class Vec3;
+using Vec3f = Vec3<float>;
+
+
 class LightSource;
 class Material;
 

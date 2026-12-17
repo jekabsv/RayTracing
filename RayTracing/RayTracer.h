@@ -6,7 +6,11 @@
 
 class Ray;
 class Scene;
-class Vec3f;
+
+template<typename T>
+class Vec3;
+using Vec3f = Vec3<float>;
+
 struct IntersectionRecord;
 class Color;
 class Window;

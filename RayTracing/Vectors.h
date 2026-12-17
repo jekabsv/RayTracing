@@ -1,260 +1,395 @@
 #pragma once
 #include "Constants.h"
 #include <cmath>
-#include <iosfwd>
+#include <ostream>
 
 
 class Transform;
 
-class Vec3f
+
+template<typename T>
+class Vec3
 {
 public:
-	float x = 0.f, y = 0.f, z = 0.f;
+	T x = {}, y = {}, z = {};
+	constexpr Vec3<T>(T x, T y, T z) : x(x), y(y), z(z) {};
+	constexpr Vec3<T>() = default;
 
-	constexpr Vec3f(float x, float y, float z) : x(x), y(y), z(z) {};
-	constexpr Vec3f() = default;
+	template<typename U>
+	constexpr explicit Vec3(const Vec3<U>& other)
+		: x(static_cast<T>(other.x)), y(static_cast<T>(other.y)), z(static_cast<T>(other.z)) {};
 
-	constexpr Vec3f operator+(const Vec3f& other) const;
-	constexpr Vec3f operator-(const Vec3f& other) const;
-	constexpr Vec3f operator*(const Vec3f& other) const;
-	constexpr Vec3f operator/(const Vec3f& other) const;
+	constexpr Vec3<T> operator+(const Vec3<T>& other) const;
+	constexpr Vec3<T> operator-(const Vec3<T>& other) const;
+	constexpr Vec3<T> operator*(const Vec3<T>& other) const;
+	constexpr Vec3<T> operator/(const Vec3<T>& other) const;
 
-	constexpr Vec3f operator+=(const Vec3f& other);
-	constexpr Vec3f operator-=(const Vec3f& other);
-	constexpr Vec3f operator*=(const Vec3f& other);
-	constexpr Vec3f operator/=(const Vec3f& other);
+	constexpr Vec3<T> operator+=(const Vec3<T>& other);
+	constexpr Vec3<T> operator-=(const Vec3<T>& other);
+	constexpr Vec3<T> operator*=(const Vec3<T>& other);
+	constexpr Vec3<T> operator/=(const Vec3<T>& other);
 
 
-	constexpr Vec3f operator+(const float scalar) const;
-	constexpr Vec3f operator-(const float scalar) const;
-	constexpr Vec3f operator*(const float scalar) const;
-	constexpr Vec3f operator/(const float scalar) const;
+	constexpr Vec3<T> operator+(const T scalar) const;
+	constexpr Vec3<T> operator-(const T scalar) const;
+	constexpr Vec3<T> operator*(const T scalar) const;
+	constexpr Vec3<T> operator/(const T scalar) const;
 
-	constexpr Vec3f operator+=(const float scalar);
-	constexpr Vec3f operator-=(const float scalar);
-	constexpr Vec3f operator*=(const float scalar);
-	constexpr Vec3f operator/=(const float scalar);
-	
-	constexpr Vec3f operator-() const;
-	constexpr Vec3f operator+() const;
+	constexpr Vec3<T> operator+=(const T scalar);
+	constexpr Vec3<T> operator-=(const T scalar);
+	constexpr Vec3<T> operator*=(const T scalar);
+	constexpr Vec3<T> operator/=(const T scalar);
 
-	friend std::ostream& operator<<(std::ostream& os, const Vec3f& v);
+	constexpr Vec3<T> operator-() const;
+	constexpr Vec3<T> operator+() const;
 
-	constexpr float MagnitudeSq() const;
-	float Magnitude() const;
+	friend std::ostream& operator<<(std::ostream& os, const Vec3& v) 
+	{
+		return os << '(' << v.x << ", " << v.y << ", " << v.z << ')';
+	}
 
-	Vec3f GetNormalized() const;
-	Vec3f Normalize();
+	constexpr T MagnitudeSq() const;
+	T Magnitude() const;
 
-	constexpr float DotProduct(const Vec3f &other) const;
-	constexpr Vec3f CrossProduct(const Vec3f &other) const;
+	Vec3<T> GetNormalized() const;
+	Vec3<T> Normalize();
+
+	constexpr T DotProduct(const Vec3<T>& other) const;
+	constexpr Vec3<T> CrossProduct(const Vec3<T>& other) const;
 	bool IsNormalized() const;
 
-	const Vec3f Abs() const;
+	Vec3<T> Abs() const;
 
-	Vec3f GetTransformed(const Transform& transform) const;
+	Vec3<T> GetTransformed(const Transform& transform) const;
 };
 
-inline constexpr Vec3f Vec3f::operator+(const Vec3f& other) const
+using Vec3f = Vec3<float>;
+using Vec3d = Vec3<double>;
+using Vec3i = Vec3<int>;
+
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator+(const Vec3<T>& other) const
 {
-	return Vec3f(x + other.x, y + other.y, z + other.z);
+	return Vec3<T>(x + other.x, y + other.y, z + other.z);
 }
-inline constexpr Vec3f Vec3f::operator-(const Vec3f& other) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator-(const Vec3<T>& other) const
 {
-	return Vec3f(x - other.x, y - other.y, z - other.z);
+	return Vec3<T>(x - other.x, y - other.y, z - other.z);
 }
-inline constexpr Vec3f Vec3f::operator*(const Vec3f& other) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator*(const Vec3<T>& other) const
 {
-	return Vec3f(x * other.x, y * other.y, z * other.z);
+	return Vec3<T>(x * other.x, y * other.y, z * other.z);
 }
-inline constexpr Vec3f Vec3f::operator/(const Vec3f& other) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator/(const Vec3<T>& other) const
 {
-	return Vec3f(x / other.x, y / other.y, z / other.z);
+	return Vec3<T>(x / other.x, y / other.y, z / other.z);
 }
 
-inline constexpr Vec3f Vec3f::operator+=(const Vec3f& other)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator+=(const Vec3<T>& other)
 {
 	*this = *this + other;
 	return *this;
 }
-inline constexpr Vec3f Vec3f::operator-=(const Vec3f& other)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator-=(const Vec3<T>& other)
 {
 	*this = *this - other;
 	return *this;
 }
-inline constexpr Vec3f Vec3f::operator*=(const Vec3f& other)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator*=(const Vec3<T>& other)
 {
 	*this = *this * other;
 	return *this;
 }
-inline constexpr Vec3f Vec3f::operator/=(const Vec3f& other)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator/=(const Vec3<T>& other)
 {
 	*this = *this / other;
 	return *this;
 }
 
-inline constexpr Vec3f Vec3f::operator+(const float scalar) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator+(const T scalar) const
 {
-	return Vec3f(x + scalar, y + scalar, z + scalar);
+	return Vec3<T>(x + scalar, y + scalar, z + scalar);
 }
-inline constexpr Vec3f Vec3f::operator-(const float scalar) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator-(const T scalar) const
 {
-	return Vec3f(x - scalar, y - scalar, z - scalar);
+	return Vec3<T>(x - scalar, y - scalar, z - scalar);
 }
-inline constexpr Vec3f Vec3f::operator*(const float scalar) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator*(const T scalar) const
 {
-	return Vec3f(scalar * x, scalar * y, scalar * z);
+	return Vec3<T>(scalar * x, scalar * y, scalar * z);
 }
-inline constexpr Vec3f Vec3f::operator/(const float scalar) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator/(const T scalar) const
 {
-	return Vec3f(x / scalar, y / scalar, z / scalar);
+	return Vec3<T>(x / scalar, y / scalar, z / scalar);
 }
 
-inline constexpr Vec3f Vec3f::operator+=(const float scalar)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator+=(const T scalar)
 {
 	*this = *this + scalar;
 	return *this;
 }
-inline constexpr Vec3f Vec3f::operator-=(const float scalar)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator-=(const T scalar)
 {
 	*this = *this - scalar;
 	return *this;
 }
-inline constexpr Vec3f Vec3f::operator*=(const float scalar)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator*=(const T scalar)
 {
 	*this = *this * scalar;
 	return *this;
 }
-inline constexpr Vec3f Vec3f::operator/=(const float scalar)
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator/=(const T scalar)
 {
 	*this = *this / scalar;
 	return *this;
 }
 
-inline constexpr Vec3f Vec3f::operator-() const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator-() const
 {
-	return Vec3f(-x, -y, -z);
+	return Vec3<T>(-x, -y, -z);
 }
-inline constexpr Vec3f Vec3f::operator+() const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator+() const
 {
 	return *this;
 }
 
-inline constexpr float Vec3f::MagnitudeSq() const
+template<typename T>
+inline constexpr T Vec3<T>::MagnitudeSq() const
 {
 	return (x * x + y * y + z * z);
 }
-inline float Vec3f::Magnitude() const
+template<typename T>
+inline T Vec3<T>::Magnitude() const
 {
 	return std::sqrt(MagnitudeSq());
 }
 
-inline Vec3f Vec3f::GetNormalized() const
+template<typename T>
+inline Vec3<T> Vec3<T>::GetNormalized() const
 {
-	const float len = Magnitude();
+	const T len = Magnitude();
 	if (len == 0)
-		return Vec3f(0, 0, 0);
-	return Vec3f(x / len, y / len, z / len);
+		return Vec3<T>(T{}, T{}, T{});
+	return Vec3<T>(x / len, y / len, z / len);
 }
-inline Vec3f Vec3f::Normalize()
+template<typename T>
+inline Vec3<T> Vec3<T>::Normalize()
 {
 	*this = GetNormalized();
 	return *this;
 }
-inline constexpr float Vec3f::DotProduct(const Vec3f& other) const
+template<typename T>
+inline constexpr T Vec3<T>::DotProduct(const Vec3<T>& other) const
 {
 	return x * other.x + y * other.y + z * other.z;
 }
-inline constexpr Vec3f Vec3f::CrossProduct(const Vec3f& other) const
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::CrossProduct(const Vec3<T>& other) const
 {
-	return Vec3f(y * other.z - z * other.y,
+	return Vec3<T>(y * other.z - z * other.y,
 		z * other.x - x * other.z,
 		x * other.y - y * other.x);
 }
 
-inline bool Vec3f::IsNormalized() const
+template<typename T>
+inline bool Vec3<T>::IsNormalized() const
 {
 	return std::abs(MagnitudeSq() - 1) < TOLERANCE;
 }
 
-inline const Vec3f Vec3f::Abs() const
+template<typename T>
+inline Vec3<T> Vec3<T>::Abs() const
 {
-	return Vec3f(std::abs(x), std::abs(y), std::abs(z));
+	return Vec3<T>(std::abs(x), std::abs(y), std::abs(z));
 }
 
 
-
-
-class Vec2f
+template<typename T>
+class Vec2
 {
 public:
-	float x = 0.f, y = 0.f;
-	Vec2f(float x, float y) : x(x), y(y) {};
-	Vec2f() = default;
-	Vec2f operator+(const Vec2f &other) const;
-	Vec2f operator-(const Vec2f &other) const;
-	   
-	Vec2f operator+(const float scalar) const;
-	Vec2f operator-(const float scalar) const;
-	Vec2f operator*(const float scalar) const;
-	Vec2f operator/(const float scalar) const;
+	T x = {}, y = {};
+	constexpr Vec2<T>(T x, T y) : x(x), y(y) {};
+	constexpr Vec2<T>() = default;
 
-	float MagnitudeSq() const;
-	float Magnitude() const;
+	constexpr Vec2<T> operator+(const Vec2<T>& other) const;
+	constexpr Vec2<T> operator-(const Vec2<T>& other) const;
+	constexpr Vec2<T> operator*(const Vec2<T>& other) const;
+	constexpr Vec2<T> operator/(const Vec2<T>& other) const;
 
-	Vec2f GetNormalized() const;
-	Vec2f Normalize();
+	constexpr Vec2<T> operator+=(const Vec2<T>& other);
+	constexpr Vec2<T> operator-=(const Vec2<T>& other);
+	constexpr Vec2<T> operator*=(const Vec2<T>& other);
+	constexpr Vec2<T> operator/=(const Vec2<T>& other);
+
+
+	constexpr Vec2<T> operator+(const T scalar) const;
+	constexpr Vec2<T> operator-(const T scalar) const;
+	constexpr Vec2<T> operator*(const T scalar) const;
+	constexpr Vec2<T> operator/(const T scalar) const;
+
+	constexpr Vec2<T> operator+=(const T scalar);
+	constexpr Vec2<T> operator-=(const T scalar);
+	constexpr Vec2<T> operator*=(const T scalar);
+	constexpr Vec2<T> operator/=(const T scalar);
+
+	constexpr Vec2<T> operator-() const;
+	constexpr Vec2<T> operator+() const;
+
+
+	constexpr T MagnitudeSq() const;
+	T Magnitude() const;
+
+	Vec2<T> GetNormalized() const;
+	Vec2<T> Normalize();
 };
 
 
+using Vec2f = Vec2<float>;
+using Vec2i = Vec2<int>;
 
-class Vec2i
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator+(const Vec2<T>& other) const
 {
-public:
-	int x = 0, y = 0;
-
-	constexpr Vec2i(int x, int y) : x(x), y(y) {};
-	constexpr Vec2i() = default;
-	constexpr Vec2i operator+(const Vec2i& other) const;
-	constexpr Vec2i operator-(const Vec2i& other) const;
-
-	constexpr Vec2i operator+(const int scalar) const;
-	constexpr Vec2i operator-(const int scalar) const;
-	constexpr Vec2i operator*(const int scalar) const;
-	constexpr Vec2i operator/(const int scalar) const;
-
-	/*float MagnitudeSq() const;
-	float Magnitude() const;
-
-	Vec2i GetNormalized() const;
-	Vec2i Normalize();*/
-};
-
-
-inline constexpr Vec2i Vec2i::operator+(const Vec2i& other) const
-{
-	return Vec2i(x + other.x, y + other.y);
+	return Vec2<T>(x + other.x, y + other.y);
 }
-inline constexpr Vec2i Vec2i::operator-(const Vec2i& other) const
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator-(const Vec2<T>& other) const
 {
-	return Vec2i(x - other.x, y - other.y);
+	return Vec2<T>(x - other.x, y - other.y);
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator*(const Vec2<T>& other) const
+{
+	return Vec2<T>(x * other.x, y * other.y);
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator/(const Vec2<T>& other) const
+{
+	return Vec2<T>(x / other.x, y / other.y);
 }
 
-inline constexpr Vec2i Vec2i::operator+(const int scalar) const
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator+=(const Vec2<T>& other)
 {
-	return Vec2i(x + scalar, y + scalar);
+	*this = *this + other;
+	return *this;
 }
-inline constexpr Vec2i Vec2i::operator-(const int scalar) const
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator-=(const Vec2<T>& other)
 {
-	return Vec2i(x - scalar, y - scalar);
+	*this = *this - other;
+	return *this;
 }
-inline constexpr Vec2i Vec2i::operator*(const int scalar) const
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator*=(const Vec2<T>& other)
 {
-	return Vec2i(x * scalar, y * scalar);
+	*this = *this * other;
+	return *this;
 }
-inline constexpr Vec2i Vec2i::operator/(const int scalar) const
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator/=(const Vec2<T>& other)
 {
-	return Vec2i(x / scalar, y / scalar);
+	*this = *this / other;
+	return *this;
 }
 
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator+(const T scalar) const
+{
+	return Vec2<T>(x + scalar, y + scalar);
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator-(const T scalar) const
+{
+	return Vec2<T>(x - scalar, y - scalar);
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator*(const T scalar) const
+{
+	return Vec2<T>(x * scalar, y * scalar);
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator/(const T scalar) const
+{
+	return Vec2<T>(x / scalar, y / scalar);
+}
 
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator+=(const T scalar)
+{
+	*this = *this + scalar;
+	return *this;
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator-=(const T scalar)
+{
+	*this = *this - scalar;
+	return *this;
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator*=(const T scalar)
+{
+	*this = *this * scalar;
+	return *this;
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator/=(const T scalar)
+{
+	*this = *this / scalar;
+	return *this;
+}
+
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator-() const
+{
+	return Vec2<T>(-x, -y);
+}
+template<typename T>
+inline constexpr Vec2<T> Vec2<T>::operator+() const
+{
+	return *this;
+}
+
+template<typename T>
+inline constexpr T Vec2<T>::MagnitudeSq() const
+{
+	return (x * x + y * y);
+}
+template<typename T>
+inline T Vec2<T>::Magnitude() const
+{
+	return std::sqrt(MagnitudeSq());
+}
+
+template<typename T>
+inline Vec2<T> Vec2<T>::GetNormalized() const
+{
+	const T len = Magnitude();
+	if (len == 0)
+		return Vec2<T>(T{}, T{});
+	return Vec2<T>(x / len, y / len);
+}
+template<typename T>
+inline Vec2<T> Vec2<T>::Normalize()
+{
+	*this = GetNormalized();
+	return *this;
+}
