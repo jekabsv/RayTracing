@@ -3,9 +3,7 @@
 #include <cmath>
 #include <ostream>
 
-
 class Transform;
-
 
 template<typename T>
 class Vec3
@@ -28,7 +26,6 @@ public:
 	constexpr Vec3<T> operator-=(const Vec3<T>& other);
 	constexpr Vec3<T> operator*=(const Vec3<T>& other);
 	constexpr Vec3<T> operator/=(const Vec3<T>& other);
-
 
 	constexpr Vec3<T> operator+(const T scalar) const;
 	constexpr Vec3<T> operator-(const T scalar) const;
@@ -220,7 +217,6 @@ inline Vec3<T> Vec3<T>::Abs() const
 	return Vec3<T>(std::abs(x), std::abs(y), std::abs(z));
 }
 
-
 template<typename T>
 class Vec2
 {
@@ -260,7 +256,6 @@ public:
 	Vec2<T> GetNormalized() const;
 	Vec2<T> Normalize();
 };
-
 
 using Vec2f = Vec2<float>;
 using Vec2i = Vec2<int>;

@@ -3,14 +3,10 @@
 #include <optional>
 #include <vector>
 #include "Generator.h"
+#include "VectorFWD.h"
 
 class Ray;
 class Scene;
-
-template<typename T>
-class Vec3;
-using Vec3f = Vec3<float>;
-
 struct IntersectionRecord;
 class Color;
 class Window;

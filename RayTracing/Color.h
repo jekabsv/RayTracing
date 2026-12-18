@@ -1,15 +1,10 @@
 #pragma once
 #include <vector>
+#include "VectorFWD.h"
 
 struct IntersectionRecord;
 class Scene;
 class AssetManager;
-
-template<typename T>
-class Vec3;
-using Vec3f = Vec3<float>;
-
-
 class LightSource;
 class Material;
 
