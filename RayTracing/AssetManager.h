@@ -2,7 +2,7 @@
 #include <unordered_map>
 #include "StringId.h"
 #include "Mesh.h"
-
+#include <string>
 
 class Material;
 
@@ -15,5 +15,7 @@ public:
 	const Material* GetMaterial(StringId name) const;
 
 	void AddMesh(const Mesh& mesh, StringId name);
+	
 	void AddMaterial(const Material& material, StringId name);
+	void LoadMaterial(std::string filename);
 };

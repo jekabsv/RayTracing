@@ -1,0 +1,28 @@
+# RED
+newmtl RED
+
+# albedo
+Kd 1.000 0.000 0.000
+
+# specular
+Ks 0.000 0.000 0.000
+
+# Ns/shininess
+Ns 200
+
+# Transmission
+Tr 0.990
+
+# glassTint
+Tf 0.750 0.550 0.200
+
+# indexOdRefraction
+Ni 1.500
+
+
+newmtl GREEN
+Kd 0.000 1.000 0.000
+Ks 0.040 0.040 0.040
+Ns 0.500
+Tr 0.000
+Ni 1.500
