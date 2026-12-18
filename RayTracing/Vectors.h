@@ -5,6 +5,11 @@
 
 class Transform;
 
+
+
+
+
+
 template<typename T>
 class Vec3
 {
@@ -27,15 +32,22 @@ public:
 	constexpr Vec3<T> operator*=(const Vec3<T>& other);
 	constexpr Vec3<T> operator/=(const Vec3<T>& other);
 
-	constexpr Vec3<T> operator+(const T scalar) const;
-	constexpr Vec3<T> operator-(const T scalar) const;
-	constexpr Vec3<T> operator*(const T scalar) const;
-	constexpr Vec3<T> operator/(const T scalar) const;
+	constexpr Vec3<T> operator+(const T& scalar) const;
+	constexpr Vec3<T> operator-(const T& scalar) const;
+	constexpr Vec3<T> operator*(const T& scalar) const;
+	constexpr Vec3<T> operator/(const T& scalar) const;
 
-	constexpr Vec3<T> operator+=(const T scalar);
-	constexpr Vec3<T> operator-=(const T scalar);
-	constexpr Vec3<T> operator*=(const T scalar);
-	constexpr Vec3<T> operator/=(const T scalar);
+	friend constexpr Vec3<T> operator+(const T scalar, const Vec3<T>& v);
+	friend constexpr Vec3<T> operator-(const T scalar, const Vec3<T>& v);
+	friend constexpr Vec3<T> operator*(const T scalar, const Vec3<T>& v);
+	friend constexpr Vec3<T> operator/(const T scalar, const Vec3<T>& v);
+
+	constexpr Vec3<T> operator+=(const T& scalar);
+	constexpr Vec3<T> operator-=(const T& scalar);
+	constexpr Vec3<T> operator*=(const T& scalar);
+	constexpr Vec3<T> operator/=(const T& scalar);
+
+	friend constexpr Vec3<T> operator/(const T scalar, const Vec3<T>& v);
 
 	constexpr Vec3<T> operator-() const;
 	constexpr Vec3<T> operator+() const;
@@ -111,46 +123,67 @@ inline constexpr Vec3<T> Vec3<T>::operator/=(const Vec3<T>& other)
 }
 
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator+(const T scalar) const
+inline constexpr Vec3<T> Vec3<T>::operator+(const T& scalar) const
 {
 	return Vec3<T>(x + scalar, y + scalar, z + scalar);
 }
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator-(const T scalar) const
+inline constexpr Vec3<T> Vec3<T>::operator-(const T& scalar) const
 {
 	return Vec3<T>(x - scalar, y - scalar, z - scalar);
 }
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator*(const T scalar) const
+inline constexpr Vec3<T> Vec3<T>::operator*(const T& scalar) const
 {
 	return Vec3<T>(scalar * x, scalar * y, scalar * z);
 }
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator/(const T scalar) const
+inline constexpr Vec3<T> Vec3<T>::operator/(const T& scalar) const
 {
 	return Vec3<T>(x / scalar, y / scalar, z / scalar);
 }
 
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator+=(const T scalar)
+constexpr Vec3<T> operator+(const T scalar, const Vec3<T>& v)
+{
+	return v + scalar;
+}
+template<typename T>
+inline constexpr Vec3<T> operator-(const T scalar, const Vec3<T>& v)
+{
+	return v - scalar;
+}
+template<typename T>
+inline constexpr Vec3<T> operator*(const T scalar, const Vec3<T>& v)
+{
+	return v * scalar;
+}
+template<typename T>
+inline constexpr Vec3<T> operator/(const T scalar, const Vec3<T>& v)
+{
+	return v / scalar;
+}
+
+template<typename T>
+inline constexpr Vec3<T> Vec3<T>::operator+=(const T& scalar)
 {
 	*this = *this + scalar;
 	return *this;
 }
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator-=(const T scalar)
+inline constexpr Vec3<T> Vec3<T>::operator-=(const T& scalar)
 {
 	*this = *this - scalar;
 	return *this;
 }
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator*=(const T scalar)
+inline constexpr Vec3<T> Vec3<T>::operator*=(const T& scalar)
 {
 	*this = *this * scalar;
 	return *this;
 }
 template<typename T>
-inline constexpr Vec3<T> Vec3<T>::operator/=(const T scalar)
+inline constexpr Vec3<T> Vec3<T>::operator/=(const T& scalar)
 {
 	*this = *this / scalar;
 	return *this;
