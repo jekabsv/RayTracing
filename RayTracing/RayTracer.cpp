@@ -69,7 +69,7 @@ generator<IntersectionRecord> RayTracer::IntersectRay(Vec3f Origin, Vec3f Direct
 std::vector<IntersectionRecord> RayTracer::GetAllRayIntersections(const Ray& ray, const Scene& scene, float maxDistance) const
 {
 	std::vector<IntersectionRecord> intersections;
-	for (auto hit : IntersectRay(ray, scene, maxDistance))
+	for (const auto &hit : IntersectRay(ray, scene, maxDistance))
 	{
 		intersections.push_back(hit);
 	}

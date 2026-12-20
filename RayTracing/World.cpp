@@ -17,13 +17,13 @@ bool World::Render(int depth)
 	auto before = std::chrono::high_resolution_clock::now();
 
 #pragma omp parallel for schedule(dynamic)
-	for (int i = 0; i < window.GetDimensions().y; i++)
+	for (int i = 0; i < window.GetDimensions().x; i++)
 	{
-		for (int j = 0; j < window.GetDimensions().x; j++)
+		for (int j = 0; j < window.GetDimensions().y; j++)
 		{
 			Ray ray = rayTracer.GetRayForPixel(i, j, window, camera);
 
-			Color color = rayTracer.TraceRay(ray, scene, assets, 4);
+			Color color = rayTracer.TraceRay(ray, scene, assets, depth);
 			color.Clamp();
 			buffer[i][j] = color;
 		}

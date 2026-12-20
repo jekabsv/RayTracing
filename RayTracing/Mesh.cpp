@@ -118,74 +118,77 @@ Mesh Mesh::SphereMesh(float radius, StringId MaterialName, int latitudeSegments,
 
 std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const Transform& parentTransform, float maxDistance) const
 {
-	std::optional<IntersectionRecord> closest;
-
 	const Vec3f position = parentTransform.Position;
 	const Vec3f scale = parentTransform.Scale;
-	for (int i = 0; i < faces.size(); i++)
+
+	Vec3f localOrigin = ray.Origin;
+	localOrigin -= position;
+	localOrigin /= scale;
+	Vec3f localDir = ray.Direction;
+	localDir /= scale;
+
+	int   bestFace = -1;
+	float bestU = 0.f, bestV = 0.f;
+	float bestT = maxDistance;
+
+	for (int i = 0; i < (int)faces.size(); i++)
 	{
+		const Vec3f& V0 = Vertices[faces[i].VertexIndices[0]];
+		const Vec3f& V1 = Vertices[faces[i].VertexIndices[1]];
+		const Vec3f& V2 = Vertices[faces[i].VertexIndices[2]];
 
-		Vec3f V0 = math::TransformPoint(Vertices[faces[i].VertexIndices[0]], (parentTransform));
-		Vec3f V1 = math::TransformPoint(Vertices[faces[i].VertexIndices[1]], (parentTransform));
-		Vec3f V2 = math::TransformPoint(Vertices[faces[i].VertexIndices[2]], (parentTransform));
+		const Vec3f E1 = V1 - V0;
+		const Vec3f E2 = V2 - V0;
 
-		//Moller–Trumbore or smth
+		const Vec3f P = localDir.CrossProduct(E2);
+		const float det = E1.DotProduct(P);
+		if (std::abs(det) < TOLERANCE)
+			continue;
+		const float invDet = 1.f / det;
 
-		Vec3f E1 = V1 - V0;
-		Vec3f E2 = V2 - V0;
-
-		Vec3f P = ray.Direction.CrossProduct(E2);
-		float dot = E1.DotProduct(P);
-
-		if (std::abs(dot) < TOLERANCE) // Parallel
+		const Vec3f T = localOrigin - V0;
+		const float u = T.DotProduct(P) * invDet;
+		if (u < 0.f || u > 1.f)
 			continue;
 
-		Vec3f T = ray.Origin - V0;
-		float u = (T.DotProduct(P)) / dot;
-		if (u < 0.f || u > 1.f) // Miss
+		const Vec3f Q = T.CrossProduct(E1);
+		const float v = localDir.DotProduct(Q) * invDet;
+		if (v < 0.f || u + v > 1.f)
 			continue;
 
-		Vec3f Q = T.CrossProduct(E1);
-		float v = ray.Direction.DotProduct(Q) / dot;
-		if (v < 0.f || u + v > 1.f) // Miss
+		const float t = E2.DotProduct(Q) * invDet;
+		if (t < TOLERANCE || t >= bestT)
 			continue;
 
-		float dist = E2.DotProduct(Q) / dot;
-
-		if (dist < TOLERANCE || dist >= maxDistance) // Behind
-			continue;
-
-		if (dist < maxDistance)
-		{
-			IntersectionRecord record;
-			record.distance = dist;
-			record.faceIndex = i;
-			record.Intersected = true;
-			record.IntersectionPoint = ray.Origin + ray.Direction * dist;
-			record.material = faces[i].materialName;
-
-			Vec3f faceNormal = E1.CrossProduct(E2).Normalize();
-			record.faceNormal = faceNormal;
-			record.entering = (ray.Direction.DotProduct(faceNormal) < 0.f);
-			/*if (!record.entering)
-				std::cout << "exiting!!\n";*/
-
-
-			Vec3f N0 = Normals[faces[i].NormalIndices[0]];
-			Vec3f N1 = Normals[faces[i].NormalIndices[1]];
-			Vec3f N2 = Normals[faces[i].NormalIndices[2]];
-
-			float w = 1.f - u - v;
-
-			record.smoothNormal = (N0 * w + N1 * u + N2 * v).Normalize();
-			//record.entering = ray.Direction.DotProduct(record.Normal) < 0.f;
-
-			maxDistance = dist;
-			closest = record;
-		}
+		bestT = t; bestU = u; bestV = v; bestFace = i;
 	}
 
-	return closest;
+	if (bestFace < 0)
+		return std::nullopt;
+
+	const Face& f = faces[bestFace];
+	const Vec3f& V0 = Vertices[f.VertexIndices[0]];
+	const Vec3f E1 = Vertices[f.VertexIndices[1]] - V0;
+	const Vec3f E2 = Vertices[f.VertexIndices[2]] - V0;
+
+	IntersectionRecord record;
+	record.distance = bestT;
+	record.faceIndex = bestFace;
+	record.Intersected = true;
+	record.material = f.materialName;
+	record.IntersectionPoint = ray.Origin + ray.Direction * bestT;
+
+	Vec3f faceN = E1.CrossProduct(E2);
+	faceN /= scale;
+	record.faceNormal = faceN.Normalize();
+	record.entering = ray.Direction.DotProduct(record.faceNormal) < 0.f;
+
+	const float w = 1.f - bestU - bestV;
+	Vec3f smoothN = Normals[f.NormalIndices[0]] * w + Normals[f.NormalIndices[1]] * bestU + Normals[f.NormalIndices[2]] * bestV;
+	smoothN /= scale;
+	record.smoothNormal = smoothN.Normalize();
+
+	return record;
 }
 
 bool Mesh::DoesRayIntersect(const Ray& ray, const Transform& parentTransform, float maxDistance) const
