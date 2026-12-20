@@ -158,38 +158,30 @@ Color RayTracer::TraceRay(const Ray& ray, const Scene& scene, const AssetManager
 
 	Color finalColor(0.0f);
 
-
-	/*std::vector<const LightSource*> visibleSources;
-	for (const auto& x : scene.GetLightSources())
-	{
-		Vec3f directionToLight = x.Position - hit->IntersectionPoint;
-		float distToLight = directionToLight.Magnitude();
-
-		const Vec3f shadowOrigin = hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS;
-		if (IsLightSourceVisible(shadowOrigin, x, scene, distToLight))
-			visibleSources.push_back(&x);
-	}*/
-
 	struct LightSample
 	{
 		const LightSource* source;
 		Color transmission;
 	};
 	std::vector<LightSample> visibleSources;
-	for (const auto& x : scene.GetLightSources())
+
+	if(entering)
 	{
-		Vec3f directionToLight = x.Position - hit->IntersectionPoint;
-		float distToLight = directionToLight.Magnitude();
-		Vec3f lightDir = directionToLight / distToLight;
-
-		const Vec3f shadowOrigin = hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS;
-		Ray shadowRay(shadowOrigin, lightDir);
-
-		Color transmission = GetShadowTransmission(shadowRay, scene, assets, distToLight);
-
-		if (transmission.MaxComponent() > 0.01f)
+		for (const auto& x : scene.GetLightSources())
 		{
-			visibleSources.push_back({ &x, transmission });
+			Vec3f directionToLight = x.Position - hit->IntersectionPoint;
+			float distToLight = directionToLight.Magnitude();
+			Vec3f lightDir = directionToLight / distToLight;
+
+			const Vec3f shadowOrigin = hit->IntersectionPoint + normal * RAY_ORIGIN_OFFSET_BIAS;
+			Ray shadowRay(shadowOrigin, lightDir);
+
+			Color transmission = GetShadowTransmission(shadowRay, scene, assets, distToLight);
+
+			if (transmission.MaxComponent() > 0.01f)
+			{
+				visibleSources.push_back({ &x, transmission });
+			}
 		}
 	}
 	

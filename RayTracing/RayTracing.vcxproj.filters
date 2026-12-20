@@ -48,9 +48,6 @@
     <ClCompile Include="Window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Vectors.cpp">
-      <Filter>Source Files\math</Filter>
-    </ClCompile>
     <ClCompile Include="Colliders.cpp">
       <Filter>Source Files\geometry</Filter>
     </ClCompile>
@@ -142,6 +139,9 @@
     </ClInclude>
     <ClInclude Include="Generator.h">
       <Filter>Header Files\c++23</Filter>
+    </ClInclude>
+    <ClInclude Include="math.h">
+      <Filter>Header Files\math</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

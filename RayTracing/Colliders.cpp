@@ -1,9 +1,11 @@
 #include "Colliders.h"
+#include "math.h"
 #include <algorithm>
 
 bool CollisionSphere::DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const
 {
-	const Vec3f globalPos = CenterPos.GetTransformed(ParentTransform);
+	
+	const Vec3f globalPos = math::TransformPoint(CenterPos, ParentTransform);
 	const float ScaledRadius = Radius * std::max(ParentTransform.Scale.x, std::max(ParentTransform.Scale.y, ParentTransform.Scale.z));
 
 	const Vec3f dif = globalPos - ray.Origin;
@@ -22,7 +24,7 @@ bool CollisionSphere::DoesRayIntersect(const Ray& ray, const Transform& ParentTr
 }
 bool CollisionSphere::IsPointInside(const Vec3f& point, const Transform& ParentTransform) const
 {
-	const Vec3f globalPos = CenterPos.GetTransformed(ParentTransform);
+	const Vec3f globalPos = math::TransformPoint(CenterPos, ParentTransform);
 	const float ScaledRadius = Radius * std::max(ParentTransform.Scale.x, std::max(ParentTransform.Scale.y, ParentTransform.Scale.z));
 
 	const Vec3f dif = point - globalPos;
@@ -31,12 +33,12 @@ bool CollisionSphere::IsPointInside(const Vec3f& point, const Transform& ParentT
 
 bool CollisionBox::IsPointInside(const Vec3f& point, const Transform& ParentTransform) const
 {
-	Vec3f worldCenter = CenterPos.GetTransformed(ParentTransform);
+	Vec3f worldCenter = math::TransformPoint(CenterPos, ParentTransform);
 	Vec3f diff = point - worldCenter;
 
-	Vec3f uX = Vec3f(1.f, 0.f, 0.f).GetTransformed(ParentTransform);
-	Vec3f uY = Vec3f(0.f, 1.f, 0.f).GetTransformed(ParentTransform);
-	Vec3f uZ = Vec3f(0.f, 0.f, 1.f).GetTransformed(ParentTransform);
+	Vec3f uX = math::TransformPoint(Vec3f(1.f, 0.f, 0.f), ParentTransform);
+	Vec3f uY = math::TransformPoint(Vec3f(0.f, 1.f, 0.f), ParentTransform);
+	Vec3f uZ = math::TransformPoint(Vec3f(0.f, 0.f, 1.f), ParentTransform);
 
 	float scaleX = uX.Magnitude();
 	float scaleY = uY.Magnitude();
@@ -61,12 +63,12 @@ bool CollisionBox::IsPointInside(const Vec3f& point, const Transform& ParentTran
 
 bool CollisionBox::DoesRayIntersect(const Ray& ray, const Transform& ParentTransform) const
 {
-	Vec3f worldCenter = CenterPos.GetTransformed(ParentTransform);
+	Vec3f worldCenter = math::TransformPoint(CenterPos, ParentTransform);
 	Vec3f diff = worldCenter - ray.Origin;
 
-	Vec3f uX = Vec3f(1.f, 0.f, 0.f).GetTransformed(ParentTransform);
-	Vec3f uY = Vec3f(0.f, 1.f, 0.f).GetTransformed(ParentTransform);
-	Vec3f uZ = Vec3f(0.f, 0.f, 1.f).GetTransformed(ParentTransform);
+	Vec3f uX = math::TransformPoint(Vec3f(1.f, 0.f, 0.f), ParentTransform);
+	Vec3f uY = math::TransformPoint(Vec3f(0.f, 1.f, 0.f), ParentTransform);
+	Vec3f uZ = math::TransformPoint(Vec3f(0.f, 0.f, 1.f), ParentTransform);
 
 	float scaleX = uX.Magnitude();
 	float scaleY = uY.Magnitude();

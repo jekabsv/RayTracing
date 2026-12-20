@@ -68,8 +68,6 @@ public:
 	bool IsNormalized() const;
 
 	Vec3<T> Abs() const;
-
-	Vec3<T> GetTransformed(const Transform& transform) const;
 };
 
 using Vec3f = Vec3<float>;

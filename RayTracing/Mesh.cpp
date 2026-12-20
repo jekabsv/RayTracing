@@ -2,6 +2,7 @@
 #include "Constants.h"
 #include "IntersectionRecord.h"
 #include "Object.h"
+#include "math.h"
 #include <cmath>
 #include <numbers>
 #include "StringId.h"
@@ -124,9 +125,9 @@ std::optional<IntersectionRecord> Mesh::GetRayIntersection(const Ray& ray, const
 	for (int i = 0; i < faces.size(); i++)
 	{
 
-		Vec3f V0 = Vertices[faces[i].VertexIndices[0]].GetTransformed(parentTransform);
-		Vec3f V1 = Vertices[faces[i].VertexIndices[1]].GetTransformed(parentTransform);
-		Vec3f V2 = Vertices[faces[i].VertexIndices[2]].GetTransformed(parentTransform);
+		Vec3f V0 = math::TransformPoint(Vertices[faces[i].VertexIndices[0]], (parentTransform));
+		Vec3f V1 = math::TransformPoint(Vertices[faces[i].VertexIndices[1]], (parentTransform));
+		Vec3f V2 = math::TransformPoint(Vertices[faces[i].VertexIndices[2]], (parentTransform));
 
 		//Moller–Trumbore or smth
 
@@ -194,9 +195,9 @@ bool Mesh::DoesRayIntersect(const Ray& ray, const Transform& parentTransform, fl
 	for (int i = 0; i < faces.size(); i++)
 	{
 
-		Vec3f V0 = Vertices[faces[i].VertexIndices[0]].GetTransformed(parentTransform);
-		Vec3f V1 = Vertices[faces[i].VertexIndices[1]].GetTransformed(parentTransform);
-		Vec3f V2 = Vertices[faces[i].VertexIndices[2]].GetTransformed(parentTransform);
+		Vec3f V0 = math::TransformPoint(Vertices[faces[i].VertexIndices[0]], (parentTransform));
+		Vec3f V1 = math::TransformPoint(Vertices[faces[i].VertexIndices[1]], (parentTransform));
+		Vec3f V2 = math::TransformPoint(Vertices[faces[i].VertexIndices[2]], (parentTransform));
 
 		//Moller–Trumbore or smth
 
