@@ -16,7 +16,7 @@ bool World::Render(int depth)
 
 	auto before = std::chrono::high_resolution_clock::now();
 
-#pragma omp parallel for
+#pragma omp parallel for schedule(dynamic)
 	for (int i = 0; i < window.GetDimensions().y; i++)
 	{
 		for (int j = 0; j < window.GetDimensions().x; j++)
