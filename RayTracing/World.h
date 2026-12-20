@@ -13,4 +13,6 @@ public:
 	Window window;
 	RayTracer rayTracer;
 	AssetManager assets;
+
+	bool Render(int depth = 1);
 };

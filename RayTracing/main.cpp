@@ -20,7 +20,6 @@ int main()
 	if (!world.window.SetDimensions({ 256 * 2, 256 * 2}))
 		std::cout << "Couldnt set dimensions, File already open\n";
 
-
 	world.window.OpenFile("test.ppm");
 	world.window.InitPPM();
 	world.scene.AmbientColor = { .1f, .1f, .1f };
@@ -40,18 +39,5 @@ int main()
 	
 
 
-
-
-	for (int i = 0; i < world.window.GetDimensions().y; i++)
-	{
-		for (int j = 0; j < world.window.GetDimensions().x; j++)
-		{
-			Ray ray = world.rayTracer.GetRayForPixel(i, j, world.window, world.camera);
-
-			auto color = world.rayTracer.TraceRay(ray, world.scene, world.assets, 4);
-			color.Clamp();
-			world.window.OutputColor(color);
-		}
-		world.window.NewLine();
-	}
+	world.Render(4);
 }
