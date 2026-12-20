@@ -41,5 +41,11 @@ bool World::Render(int depth)
 		window.NewLine();
 	}
 
+	after = std::chrono::high_resolution_clock::now();
+	duration = std::chrono::duration_cast<std::chrono::milliseconds>(after - before);
+
+	std::cout << "Tracing and Drawing took: " << duration.count() << " ms\n";
+	
+
 	return true;
 }
